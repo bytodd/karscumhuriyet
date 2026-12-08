@@ -1933,6 +1933,9 @@
 
         ytIsPlaying = true;
         ytIsMuted = false;
+        const safeOrigin = /^https?:\/\//i.test(window.location.origin || "")
+          ? `&origin=${encodeURIComponent(window.location.origin)}`
+          : "";
         const embedParams = [
           "autoplay=1",
           "controls=0",
@@ -1945,24 +1948,25 @@
           "loop=1",
           `playlist=${encodeURIComponent(ytId)}`,
           "enablejsapi=1"
-        ].join("&");
+        ].join("&") + safeOrigin;
 
         ytWrap.classList.remove("hidden");
         ytWrap.innerHTML = `
-          <!-- Hover olaylarını engelleyerek YouTube kanal/başlık şeridinin çıkmasını önler -->
+          <!-- Üst ve alttan 86px taşırma: video görüntüsünü kesmeden YouTube kanal adı, profil fotoğrafı ve alt logosunu tamamen çerçeve dışına iter -->
           <iframe
             id="promo-yt-iframe"
-            class="w-full h-full pointer-events-none select-none"
+            style="position:absolute; left:0; width:100%; top:-86px; height:calc(100% + 172px);"
+            class="pointer-events-none select-none border-0"
             src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?${embedParams}"
             title="Kars Cumhuriyet Oteli Tanıtım Filmi"
             frameborder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           ></iframe>
 
           <!-- Tıklamayla Oynat/Duraklat sağlayan şeffaf koruma katmanı -->
           <div onclick="toggleYouTubePlay()" class="absolute inset-0 z-10 cursor-pointer" aria-label="Videoyu Oynat veya Duraklat"></div>
 
-          <!-- İlk açılıştaki YouTube üst başlık şeridini kapatan kısa geçiş perdesi -->
+          <!-- Video yüklenirken kısa karşılama perdesi -->
           <div id="promo-yt-intro-veil" class="absolute inset-0 z-20 bg-obsidian/95 flex flex-col items-center justify-center text-center p-6 transition-opacity duration-500 pointer-events-none">
             <div class="w-12 h-12 rounded-md border border-bronze/60 bg-charcoal flex items-center justify-center text-bronzeLight font-editorial text-xl font-semibold mb-3">KC</div>
             <div class="font-editorial text-2xl text-white">Kars Cumhuriyet Oteli</div>
@@ -1989,14 +1993,14 @@
           </div>
         `;
 
-        // YouTube'un ilk açılış başlık şeridi kaybolduktan sonra geçiş perdesini kaldır
+        // Video başladıktan kısa süre sonra karşılama perdesini kaldır
         ytIntroTimer = setTimeout(() => {
           const veil = document.getElementById("promo-yt-intro-veil");
           if (veil) {
             veil.style.opacity = "0";
             setTimeout(() => veil.classList.add("hidden"), 500);
           }
-        }, 2400);
+        }, 1400);
       } else {
         if (ytWrap) { ytWrap.classList.add("hidden"); ytWrap.innerHTML = ""; }
         video.classList.remove("hidden");
