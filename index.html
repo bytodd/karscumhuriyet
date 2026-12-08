@@ -677,7 +677,7 @@
 
   <!-- 2. TANITIM FİLMİ MODALI (Belirgin Kapatma Çubuğu) -->
   <div id="video-modal" onclick="if(event.target===this) closeVideoModal()" class="hidden fixed inset-0 z-50 bg-obsidian/90 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-4xl bg-charcoal rounded-2xl overflow-hidden border border-white/15 shadow-2xl">
+    <div id="video-modal-card" class="w-full max-w-4xl bg-charcoal rounded-2xl overflow-hidden border border-white/15 shadow-2xl transition-all">
       <div class="flex items-center justify-between px-5 py-3.5 bg-obsidian border-b border-white/10">
         <div class="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-bronzeLight font-semibold">
           <i data-lucide="film" class="w-4 h-4"></i>
@@ -688,9 +688,9 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="relative aspect-video bg-obsidian flex items-center justify-center">
+      <div id="video-modal-stage" class="relative aspect-video bg-obsidian flex items-center justify-center overflow-hidden">
         <video id="promo-video-el" class="w-full h-full object-contain" controls playsinline preload="metadata"></video>
-        <div id="promo-youtube-wrap" class="hidden absolute inset-0 bg-obsidian"></div>
+        <div id="promo-youtube-wrap" class="hidden absolute inset-0 bg-obsidian overflow-hidden"></div>
         <div id="promo-video-fallback" class="hidden absolute inset-0 bg-obsidian flex flex-col items-center justify-center text-center p-8 space-y-4">
           <i data-lucide="film" class="w-12 h-12 text-bronzeLight"></i>
           <h3 id="promo-fallback-title" class="font-editorial text-3xl text-white">Tanıtım Filmi Oynatılamadı</h3>
@@ -1720,49 +1720,65 @@
     }
     window.closeLightbox = closeLightbox;
 
+    // Sık Sorulan Sorular (Akordiyon)
     function renderFaq() {
       const list = document.getElementById("faq-list");
       if (!list) return;
-      const items = SITE_DATA.sss || [];
-      list.innerHTML = items.map((item, idx) => `
+      const faqs = SITE_DATA.sss || [];
+      list.innerHTML = faqs.map((q, idx) => `
         <div class="rounded-xl bg-white border border-sandBorder overflow-hidden">
           <button type="button" onclick="toggleFaq(${idx})" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-linen/50 transition-colors">
-            <span class="font-semibold text-sm sm:text-base text-obsidian">${escapeHtml(item.soru || "")}</span>
+            <span class="font-semibold text-sm sm:text-base text-obsidian">${escapeHtml(q.soru || "")}</span>
             <i id="faq-icon-${idx}" data-lucide="chevron-down" class="w-4 h-4 text-bronzeDark shrink-0 transition-transform duration-200 ${idx === 0 ? "rotate-180" : ""}"></i>
           </button>
-          <div id="faq-ans-${idx}" class="${idx === 0 ? "" : "hidden"} px-6 pb-5 text-sm text-stoneText leading-relaxed border-t border-sandBorder/60 pt-3">
-            ${escapeHtml(item.cevap || "")}
+          <div id="faq-body-${idx}" class="${idx === 0 ? "" : "hidden"} px-6 pb-5 pt-1 text-sm text-stoneText leading-relaxed border-t border-sandBorder/60">
+            ${escapeHtml(q.cevap || "")}
           </div>
         </div>
       `).join("");
+      if (window.lucide) lucide.createIcons();
     }
 
     function toggleFaq(idx) {
-      const ans = document.getElementById(`faq-ans-${idx}`);
+      const body = document.getElementById(`faq-body-${idx}`);
       const icon = document.getElementById(`faq-icon-${idx}`);
-      if (ans) ans.classList.toggle("hidden");
-      if (icon) icon.classList.toggle("rotate-180");
+      if (!body) return;
+      const isHidden = body.classList.toggle("hidden");
+      if (icon) icon.classList.toggle("rotate-180", !isHidden);
     }
     window.toggleFaq = toggleFaq;
 
+    // Hızlı Konaklama Talebi (WhatsApp Formu)
     function submitWhatsAppInquiry(e) {
       e.preventDefault();
-      const kvkkChecked = document.getElementById("inq-kvkk")?.checked;
-      if (!kvkkChecked) {
-        showToast("Devam etmek için KVKK Aydınlatma Metni onayını işaretlemelisiniz.", "error");
-        return;
-      }
       const name = (document.getElementById("inq-name")?.value || "").trim();
       const room = document.getElementById("inq-room")?.value || "";
       const cin = document.getElementById("inq-checkin")?.value || "Belirtilmedi";
       const cout = document.getElementById("inq-checkout")?.value || "Belirtilmedi";
       const note = (document.getElementById("inq-note")?.value || "").trim();
+      const kvkk = document.getElementById("inq-kvkk")?.checked;
+
+      if (!kvkk) {
+        showToast("Devam etmek için KVKK aydınlatma metnini onaylamanız gerekir.", "error");
+        return;
+      }
+
       const wa = (SITE_DATA.iletisim?.whatsapp || "905545411923").replace(/\D/g, "");
-      const msg = `Merhaba Kars Cumhuriyet Oteli, rezervasyon talebim var:\n• Ad Soyad: ${name}\n• Oda Tercihi: ${room}\n• Giriş Tarihi: ${cin}\n• Çıkış Tarihi: ${cout}${note ? `\n• Not: ${note}` : ""}`;
+      const msg = [
+        "Merhaba Kars Cumhuriyet Oteli, web sitenizden konaklama talebi gönderiyorum:",
+        `• Ad Soyad: ${name}`,
+        `• Oda Tercihi: ${room}`,
+        `• Giriş Tarihi: ${cin}`,
+        `• Çıkış Tarihi: ${cout}`,
+        note ? `• Not: ${note}` : ""
+      ].filter(Boolean).join("\n");
+
       window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+      showToast("WhatsApp rezervasyon talebiniz hazırlandı.", "success");
     }
     window.submitWhatsAppInquiry = submitWhatsAppInquiry;
 
+    // Mobil Menü Aç/Kapat
     function toggleMobileMenu(forceState) {
       const menu = document.getElementById("mobile-menu");
       if (!menu) return;
@@ -1774,12 +1790,66 @@
     }
     window.toggleMobileMenu = toggleMobileMenu;
 
-    // Tanıtım Filmi Modalı (MP4 önbellek aşımı, hata tanılama ve YouTube desteği)
+    // Tanıtım Filmi Modalı (MP4 önbellek aşımı, hata tanılama ve temiz YouTube oynatıcı)
+    let ytIsPlaying = true;
+    let ytIsMuted = false;
+    let ytIntroTimer = null;
+
     function extractYouTubeId(url) {
       if (!url) return null;
       const m = String(url).trim().match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
       return m ? m[1] : null;
     }
+
+    function sendYouTubeCommand(funcName) {
+      const iframe = document.getElementById("promo-yt-iframe");
+      if (!iframe || !iframe.contentWindow) return;
+      try {
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: "command", func: funcName, args: [] }),
+          "*"
+        );
+      } catch (e) { /* yoksay */ }
+    }
+
+    function updateYouTubeControlsUI() {
+      const playIcon = document.getElementById("promo-yt-play-icon");
+      const playText = document.getElementById("promo-yt-play-text");
+      const muteIcon = document.getElementById("promo-yt-mute-icon");
+      const pauseMask = document.getElementById("promo-yt-pause-mask");
+
+      if (playIcon) playIcon.setAttribute("data-lucide", ytIsPlaying ? "pause" : "play");
+      if (playText) playText.textContent = ytIsPlaying ? "Duraklat" : "Oynat";
+      if (muteIcon) muteIcon.setAttribute("data-lucide", ytIsMuted ? "volume-x" : "volume-2");
+      if (pauseMask) pauseMask.classList.toggle("hidden", ytIsPlaying);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleYouTubePlay() {
+      const introVeil = document.getElementById("promo-yt-intro-veil");
+      if (introVeil) introVeil.classList.add("hidden");
+      if (ytIsPlaying) {
+        sendYouTubeCommand("pauseVideo");
+        ytIsPlaying = false;
+      } else {
+        sendYouTubeCommand("playVideo");
+        ytIsPlaying = true;
+      }
+      updateYouTubeControlsUI();
+    }
+    window.toggleYouTubePlay = toggleYouTubePlay;
+
+    function toggleYouTubeMute() {
+      if (ytIsMuted) {
+        sendYouTubeCommand("unMute");
+        ytIsMuted = false;
+      } else {
+        sendYouTubeCommand("mute");
+        ytIsMuted = true;
+      }
+      updateYouTubeControlsUI();
+    }
+    window.toggleYouTubeMute = toggleYouTubeMute;
 
     async function diagnoseVideoError(url, videoEl) {
       const titleEl = document.getElementById("promo-fallback-title");
@@ -1822,10 +1892,17 @@
 
     function openVideoModal() {
       const modal = document.getElementById("video-modal");
+      const modalCard = document.getElementById("video-modal-card");
+      const modalStage = document.getElementById("video-modal-stage");
       const video = document.getElementById("promo-video-el");
       const ytWrap = document.getElementById("promo-youtube-wrap");
       const fallback = document.getElementById("promo-video-fallback");
       if (!modal || !video) return;
+
+      if (ytIntroTimer) {
+        clearTimeout(ytIntroTimer);
+        ytIntroTimer = null;
+      }
 
       modal.classList.remove("hidden");
       document.body.style.overflow = "hidden";
@@ -1833,12 +1910,93 @@
 
       const rawUrl = ((SITE_DATA.hikaye && SITE_DATA.hikaye.videoUrl) || "tanitim.mp4").trim() || "tanitim.mp4";
       const ytId = extractYouTubeId(rawUrl);
+      const isShorts = /\/shorts\//i.test(rawUrl);
+
+      // Shorts videolarında dikey 9:16, yatay videolarda 16:9 çerçeve kullan
+      if (modalCard && modalStage) {
+        if (ytId && isShorts) {
+          modalCard.classList.remove("max-w-4xl");
+          modalCard.classList.add("max-w-[380px]");
+          modalStage.classList.remove("aspect-video");
+          modalStage.classList.add("aspect-[9/16]", "max-h-[78vh]");
+        } else {
+          modalCard.classList.remove("max-w-[380px]");
+          modalCard.classList.add("max-w-4xl");
+          modalStage.classList.remove("aspect-[9/16]", "max-h-[78vh]");
+          modalStage.classList.add("aspect-video");
+        }
+      }
 
       if (ytId && ytWrap) {
         video.classList.add("hidden");
         try { video.pause(); video.removeAttribute("src"); video.load(); } catch (e) { /* yoksay */ }
+
+        ytIsPlaying = true;
+        ytIsMuted = false;
+        const embedParams = [
+          "autoplay=1",
+          "controls=0",
+          "rel=0",
+          "modestbranding=1",
+          "iv_load_policy=3",
+          "playsinline=1",
+          "disablekb=1",
+          "fs=0",
+          "loop=1",
+          `playlist=${encodeURIComponent(ytId)}`,
+          "enablejsapi=1"
+        ].join("&");
+
         ytWrap.classList.remove("hidden");
-        ytWrap.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" title="Kars Cumhuriyet Oteli Tanıtım Filmi" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        ytWrap.innerHTML = `
+          <!-- Hover olaylarını engelleyerek YouTube kanal/başlık şeridinin çıkmasını önler -->
+          <iframe
+            id="promo-yt-iframe"
+            class="w-full h-full pointer-events-none select-none"
+            src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?${embedParams}"
+            title="Kars Cumhuriyet Oteli Tanıtım Filmi"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          ></iframe>
+
+          <!-- Tıklamayla Oynat/Duraklat sağlayan şeffaf koruma katmanı -->
+          <div onclick="toggleYouTubePlay()" class="absolute inset-0 z-10 cursor-pointer" aria-label="Videoyu Oynat veya Duraklat"></div>
+
+          <!-- İlk açılıştaki YouTube üst başlık şeridini kapatan kısa geçiş perdesi -->
+          <div id="promo-yt-intro-veil" class="absolute inset-0 z-20 bg-obsidian/95 flex flex-col items-center justify-center text-center p-6 transition-opacity duration-500 pointer-events-none">
+            <div class="w-12 h-12 rounded-md border border-bronze/60 bg-charcoal flex items-center justify-center text-bronzeLight font-editorial text-xl font-semibold mb-3">KC</div>
+            <div class="font-editorial text-2xl text-white">Kars Cumhuriyet Oteli</div>
+            <div class="text-[11px] uppercase tracking-[0.22em] text-bronzeLight mt-1">Tanıtım Filmi Başlıyor...</div>
+          </div>
+
+          <!-- Duraklatıldığında YouTube öneri ve kanal ekranını gizleyen özel katman -->
+          <div id="promo-yt-pause-mask" onclick="toggleYouTubePlay()" class="hidden absolute inset-0 z-20 bg-obsidian/80 backdrop-blur-xs flex flex-col items-center justify-center gap-3 cursor-pointer">
+            <div class="w-16 h-16 rounded-full bg-bronze hover:bg-bronzeLight text-obsidian flex items-center justify-center shadow-2xl transition-transform hover:scale-105">
+              <i data-lucide="play" class="w-7 h-7 ml-0.5"></i>
+            </div>
+            <span class="text-xs uppercase tracking-[0.2em] text-linen/90 font-semibold">Devam Etmek İçin Dokunun</span>
+          </div>
+
+          <!-- Özel Minimal Oynatıcı Kontrol Çubuğu -->
+          <div class="absolute bottom-3 inset-x-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
+            <button type="button" onclick="event.stopPropagation(); toggleYouTubePlay();" class="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-obsidian/80 hover:bg-obsidian border border-white/15 text-white text-xs font-medium backdrop-blur-xs transition-colors">
+              <i id="promo-yt-play-icon" data-lucide="pause" class="w-3.5 h-3.5 text-bronzeLight"></i>
+              <span id="promo-yt-play-text">Duraklat</span>
+            </button>
+            <button type="button" onclick="event.stopPropagation(); toggleYouTubeMute();" aria-label="Sesi Aç veya Kapat" class="pointer-events-auto inline-flex items-center justify-center w-9 h-9 rounded-lg bg-obsidian/80 hover:bg-obsidian border border-white/15 text-white backdrop-blur-xs transition-colors">
+              <i id="promo-yt-mute-icon" data-lucide="volume-2" class="w-4 h-4 text-bronzeLight"></i>
+            </button>
+          </div>
+        `;
+
+        // YouTube'un ilk açılış başlık şeridi kaybolduktan sonra geçiş perdesini kaldır
+        ytIntroTimer = setTimeout(() => {
+          const veil = document.getElementById("promo-yt-intro-veil");
+          if (veil) {
+            veil.style.opacity = "0";
+            setTimeout(() => veil.classList.add("hidden"), 500);
+          }
+        }, 2400);
       } else {
         if (ytWrap) { ytWrap.classList.add("hidden"); ytWrap.innerHTML = ""; }
         video.classList.remove("hidden");
@@ -1887,6 +2045,10 @@
       const modal = document.getElementById("video-modal");
       const video = document.getElementById("promo-video-el");
       const ytWrap = document.getElementById("promo-youtube-wrap");
+      if (ytIntroTimer) {
+        clearTimeout(ytIntroTimer);
+        ytIntroTimer = null;
+      }
       if (video) {
         video.onerror = null;
         try { video.pause(); video.currentTime = 0; } catch (e) { /* yoksay */ }
