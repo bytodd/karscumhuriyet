@@ -689,18 +689,22 @@
         </button>
       </div>
       <div class="relative aspect-video bg-obsidian flex items-center justify-center">
-        <video id="promo-video-el" class="w-full h-full object-contain" controls playsinline>
-          <source src="tanitim.mp4" type="video/mp4" />
-        </video>
+        <video id="promo-video-el" class="w-full h-full object-contain" controls playsinline preload="metadata"></video>
+        <div id="promo-youtube-wrap" class="hidden absolute inset-0 bg-obsidian"></div>
         <div id="promo-video-fallback" class="hidden absolute inset-0 bg-obsidian flex flex-col items-center justify-center text-center p-8 space-y-4">
           <i data-lucide="film" class="w-12 h-12 text-bronzeLight"></i>
-          <h3 class="font-editorial text-3xl text-white">Tanıtım Filmi Hazırlanıyor</h3>
-          <p class="text-sm text-linen/70 max-w-md">
-            Tanıtım videosunu GitHub deponuza <strong class="text-white">tanitim.mp4</strong> adıyla yüklediğinizde bu pencerede otomatik oynatılır.
+          <h3 id="promo-fallback-title" class="font-editorial text-3xl text-white">Tanıtım Filmi Oynatılamadı</h3>
+          <p id="promo-fallback-desc" class="text-sm text-linen/75 max-w-lg leading-relaxed">
+            Video dosyası yüklenirken veya tarayıcıda çözülürken bir sorun oluştu.
           </p>
-          <button type="button" onclick="closeVideoModal()" class="mt-2 px-6 py-2.5 rounded-lg bg-bronze hover:bg-bronzeLight text-obsidian text-xs font-semibold uppercase tracking-[0.16em] transition-colors">
-            Pencereyi Kapat
-          </button>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <a id="promo-fallback-direct-link" href="tanitim.mp4" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-lg border border-bronze/50 hover:border-bronzeLight text-bronzeLight text-xs font-semibold uppercase tracking-[0.14em] transition-colors">
+              Videoyu Doğrudan Aç
+            </a>
+            <button type="button" onclick="closeVideoModal()" class="px-6 py-2.5 rounded-lg bg-bronze hover:bg-bronzeLight text-obsidian text-xs font-semibold uppercase tracking-[0.16em] transition-colors">
+              Pencereyi Kapat
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -994,6 +998,7 @@
       hikaye: {
         baslik: "İki Farklı Dönem, Tek Bir Zarafet",
         foto: "IMG_0617.jpeg",
+        videoUrl: "tanitim.mp4",
         paragraf1: "Kazımpaşa Caddesi üzerinde yükselen yapımız, Kars'ın çok katmanlı mimari hafızasını günümüzün butik konfor standartlarıyla yaşatmaktadır.",
         paragraf2: "Zemin katındaki kesme bazalt taş işçiliği ve kemerli pencere oranları 19. yüzyıl sonu Baltık mimari geleneğini yansıtırken; 1941 arşiv kayıtlarıyla belgelenen üst kat dokusu erken Cumhuriyet döneminin sade, aydınlık ve ferah mekan anlayışını taşır."
       },
@@ -1680,20 +1685,36 @@
     function openLightbox(idx) {
       if (!filteredGalleryItems.length) return;
       currentLightboxIndex = (idx + filteredGalleryItems.length) % filteredGalleryItems.length;
-      const item = filteredGalleryItems[currentLightboxIndex];
       const modal = document.getElementById("lightbox-modal");
-      const wrap = document.getElementById("lightbox-img-wrap");
-      const cap = document.getElementById("lightbox-caption");
-      if (wrap) wrap.innerHTML = imgTag(item.foto || item.gorsel, item.baslik, "max-h-[76vh] max-w-full rounded-xl object-contain shadow-2xl");
-      if (cap) cap.textContent = item.baslik || "";
-      if (modal) modal.classList.remove("hidden");
+      if (!modal) return;
+      modal.classList.remove("hidden");
       document.body.style.overflow = "hidden";
+      renderLightbox();
+      if (window.lucide) lucide.createIcons();
     }
     window.openLightbox = openLightbox;
 
+    function renderLightbox() {
+      const item = filteredGalleryItems[currentLightboxIndex];
+      if (!item) return;
+      const imgWrap = document.getElementById("lightbox-img-wrap");
+      const caption = document.getElementById("lightbox-caption");
+      if (imgWrap) {
+        imgWrap.innerHTML = imgTag(
+          item.foto || item.gorsel,
+          item.baslik || "Kars Cumhuriyet Oteli Galeri",
+          "max-h-[78vh] max-w-full object-contain rounded-xl shadow-2xl"
+        );
+      }
+      if (caption) {
+        caption.textContent = `${item.baslik || ""} (${currentLightboxIndex + 1} / ${filteredGalleryItems.length})`;
+      }
+    }
+
     function stepLightbox(delta) {
       if (!filteredGalleryItems.length) return;
-      openLightbox(currentLightboxIndex + delta);
+      currentLightboxIndex = (currentLightboxIndex + delta + filteredGalleryItems.length) % filteredGalleryItems.length;
+      renderLightbox();
     }
     window.stepLightbox = stepLightbox;
 
@@ -1711,46 +1732,42 @@
       list.innerHTML = items.map((item, idx) => `
         <div class="rounded-xl bg-white border border-sandBorder overflow-hidden">
           <button type="button" onclick="toggleFaq(${idx})" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-linen/50 transition-colors">
-            <span class="font-medium text-sm sm:text-base text-obsidian">${escapeHtml(item.soru)}</span>
-            <i id="faq-icon-${idx}" data-lucide="chevron-down" class="w-4 h-4 text-bronzeDark shrink-0 transition-transform"></i>
+            <span class="font-semibold text-sm sm:text-base text-obsidian">${escapeHtml(item.soru || "")}</span>
+            <i id="faq-icon-${idx}" data-lucide="chevron-down" class="w-4 h-4 text-bronzeDark shrink-0 transition-transform duration-200 ${idx === 0 ? "rotate-180" : ""}"></i>
           </button>
-          <div id="faq-body-${idx}" class="${idx === 0 ? "" : "hidden"} px-6 pb-5 text-sm text-stoneText leading-relaxed border-t border-sandBorder/60 pt-3">
-            ${escapeHtml(item.cevap)}
+          <div id="faq-ans-${idx}" class="${idx === 0 ? "" : "hidden"} px-6 pb-5 text-sm text-stoneText leading-relaxed border-t border-sandBorder/60 pt-3">
+            ${escapeHtml(item.cevap || "")}
           </div>
         </div>
       `).join("");
     }
 
     function toggleFaq(idx) {
-      const body = document.getElementById(`faq-body-${idx}`);
+      const ans = document.getElementById(`faq-ans-${idx}`);
       const icon = document.getElementById(`faq-icon-${idx}`);
-      if (!body) return;
-      const isHidden = body.classList.toggle("hidden");
-      if (icon) icon.style.transform = isHidden ? "rotate(0deg)" : "rotate(180deg)";
+      if (ans) ans.classList.toggle("hidden");
+      if (icon) icon.classList.toggle("rotate-180");
     }
     window.toggleFaq = toggleFaq;
 
-    // İletişim Formu (WhatsApp)
     function submitWhatsAppInquiry(e) {
       e.preventDefault();
-      const kvkk = document.getElementById("inq-kvkk");
-      if (kvkk && !kvkk.checked) {
-        showToast("Lütfen devam etmek için KVKK Aydınlatma Metni onay kutusunu işaretleyin.", "error");
+      const kvkkChecked = document.getElementById("inq-kvkk")?.checked;
+      if (!kvkkChecked) {
+        showToast("Devam etmek için KVKK Aydınlatma Metni onayını işaretlemelisiniz.", "error");
         return;
       }
-      const name = document.getElementById("inq-name")?.value.trim() || "";
+      const name = (document.getElementById("inq-name")?.value || "").trim();
       const room = document.getElementById("inq-room")?.value || "";
       const cin = document.getElementById("inq-checkin")?.value || "Belirtilmedi";
       const cout = document.getElementById("inq-checkout")?.value || "Belirtilmedi";
-      const note = document.getElementById("inq-note")?.value.trim() || "-";
+      const note = (document.getElementById("inq-note")?.value || "").trim();
       const wa = (SITE_DATA.iletisim?.whatsapp || "905545411923").replace(/\D/g, "");
-      const text = `Merhaba Kars Cumhuriyet Oteli, web sitenizden konaklama talebi iletiyorum:\n• Ad Soyad: ${name}\n• Oda: ${room}\n• Giriş: ${cin}\n• Çıkış: ${cout}\n• Not: ${note}`;
-      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-      showToast("WhatsApp mesajınız hazırlandı ve yeni sekmede açıldı.", "success");
+      const msg = `Merhaba Kars Cumhuriyet Oteli, rezervasyon talebim var:\n• Ad Soyad: ${name}\n• Oda Tercihi: ${room}\n• Giriş Tarihi: ${cin}\n• Çıkış Tarihi: ${cout}${note ? `\n• Not: ${note}` : ""}`;
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     }
     window.submitWhatsAppInquiry = submitWhatsAppInquiry;
 
-    // Mobil Menü
     function toggleMobileMenu(forceState) {
       const menu = document.getElementById("mobile-menu");
       if (!menu) return;
@@ -1762,10 +1779,56 @@
     }
     window.toggleMobileMenu = toggleMobileMenu;
 
-    // Tanıtım Filmi Modalı
+    // Tanıtım Filmi Modalı (MP4 önbellek aşımı, hata tanılama ve YouTube desteği)
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const m = String(url).trim().match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    async function diagnoseVideoError(url, videoEl) {
+      const titleEl = document.getElementById("promo-fallback-title");
+      const descEl = document.getElementById("promo-fallback-desc");
+      const directLink = document.getElementById("promo-fallback-direct-link");
+      if (directLink) directLink.href = url;
+
+      let title = "Tanıtım Filmi Oynatılamadı";
+      let msg = "Tanıtım videosu şu an oynatılamıyor. Dosyanın GitHub ana dizininde tanitim.mp4 adıyla yer aldığından emin olun.";
+
+      try {
+        const res = await fetch(url, { method: "GET", headers: { Range: "bytes=0-127" }, cache: "no-store" });
+        if (!res.ok) {
+          title = "Video Dosyası Bulunamadı (" + res.status + ")";
+          msg = "Sunucuda " + url.split("?")[0] + " dosyasına ulaşılamadı. GitHub yüklemesinin onaylandığından ve Vercel yayınının tamamlandığından emin olun.";
+        } else {
+          const ct = (res.headers.get("content-type") || "").toLowerCase();
+          const sample = await res.text();
+          if (sample.includes("git-lfs.github.com")) {
+            title = "Git LFS Uyumsuzluğu";
+            msg = "tanitim.mp4 dosyası GitHub'a Git LFS bağlantısı olarak yüklenmiş; Vercel üzerinden doğrudan oynatılamaz. Videoyu 25 MB altına küçültüp doğrudan yükleyebilir veya Yönetim Paneli > Tarihçe & SSS sekmesinden YouTube linki ekleyebilirsiniz.";
+          } else if (ct.includes("text/html")) {
+            title = "Geçersiz Video Yanıtı";
+            msg = "Sunucu video yerine sayfa döndürdü. Dosya adını (tanitim.mp4) ve ana dizindeki konumunu kontrol edin.";
+          } else {
+            title = "Video Kodeği Tarayıcıyla Uyumsuz";
+            msg = "tanitim.mp4 sunucuda mevcut ancak video kodeği (örneğin iPhone HEVC / H.265) bu tarayıcıda desteklenmiyor. Videoyu H.264 (MP4) formatına çevirip yükleyebilir veya Yönetim Panelinden YouTube bağlantısı girebilirsiniz.";
+          }
+        }
+      } catch (err) {
+        if (videoEl && videoEl.error && (videoEl.error.code === 3 || videoEl.error.code === 4)) {
+          title = "Video Formatı Desteklenmiyor";
+          msg = "Video kodeği tarayıcı tarafından çözülemedi. H.264 formatında MP4 kullanın veya Yönetim Panelinden YouTube linki ekleyin.";
+        }
+      }
+
+      if (titleEl) titleEl.textContent = title;
+      if (descEl) descEl.textContent = msg;
+    }
+
     function openVideoModal() {
       const modal = document.getElementById("video-modal");
       const video = document.getElementById("promo-video-el");
+      const ytWrap = document.getElementById("promo-youtube-wrap");
       const fallback = document.getElementById("promo-video-fallback");
       if (!modal || !video) return;
 
@@ -1773,22 +1836,53 @@
       document.body.style.overflow = "hidden";
       if (fallback) fallback.classList.add("hidden");
 
-      video.onerror = () => { if (fallback) fallback.classList.remove("hidden"); };
-      const source = video.querySelector("source");
-      if (source) {
-        source.onerror = () => { if (fallback) fallback.classList.remove("hidden"); };
-      }
+      const rawUrl = ((SITE_DATA.hikaye && SITE_DATA.hikaye.videoUrl) || "tanitim.mp4").trim() || "tanitim.mp4";
+      const ytId = extractYouTubeId(rawUrl);
 
-      try {
-        video.load();
-        const playPromise = video.play();
-        if (playPromise && typeof playPromise.catch === "function") {
-          playPromise.catch(() => {
-            if (video.networkState === 3 && fallback) fallback.classList.remove("hidden");
-          });
+      if (ytId && ytWrap) {
+        video.classList.add("hidden");
+        try { video.pause(); video.removeAttribute("src"); video.load(); } catch (e) { /* yoksay */ }
+        ytWrap.classList.remove("hidden");
+        ytWrap.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0" title="Kars Cumhuriyet Oteli Tanıtım Filmi" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      } else {
+        if (ytWrap) { ytWrap.classList.add("hidden"); ytWrap.innerHTML = ""; }
+        video.classList.remove("hidden");
+
+        // Önceden önbelleğe alınmış olası 404 yanıtlarını aşmak için sürüm parametresi ekle
+        const isExternal = /^https?:\/\//i.test(rawUrl);
+        const cleanUrl = isExternal ? rawUrl : (rawUrl.startsWith("/") ? rawUrl : `./${rawUrl}`);
+        const playUrl = `${cleanUrl}${cleanUrl.includes("?") ? "&" : "?"}v=${Date.now()}`;
+
+        video.onerror = () => {
+          if (fallback) {
+            fallback.classList.remove("hidden");
+            diagnoseVideoError(playUrl, video);
+          }
+        };
+        video.onloadeddata = () => {
+          if (fallback) fallback.classList.add("hidden");
+        };
+
+        try {
+          video.src = playUrl;
+          video.load();
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch((err) => {
+              // Tarayıcı otomatik oynatma engeli gerçek bir dosya hatası değildir
+              if (err && err.name === "NotAllowedError") return;
+              if (video.error && fallback) {
+                fallback.classList.remove("hidden");
+                diagnoseVideoError(playUrl, video);
+              }
+            });
+          }
+        } catch (e) {
+          if (fallback) {
+            fallback.classList.remove("hidden");
+            diagnoseVideoError(playUrl, video);
+          }
         }
-      } catch (e) {
-        if (fallback) fallback.classList.remove("hidden");
       }
       if (window.lucide) lucide.createIcons();
     }
@@ -1797,8 +1891,14 @@
     function closeVideoModal() {
       const modal = document.getElementById("video-modal");
       const video = document.getElementById("promo-video-el");
+      const ytWrap = document.getElementById("promo-youtube-wrap");
       if (video) {
+        video.onerror = null;
         try { video.pause(); video.currentTime = 0; } catch (e) { /* yoksay */ }
+      }
+      if (ytWrap) {
+        ytWrap.innerHTML = "";
+        ytWrap.classList.add("hidden");
       }
       if (modal) modal.classList.add("hidden");
       document.body.style.overflow = "";
@@ -2297,6 +2397,7 @@
             <h4 class="font-semibold text-sm text-obsidian">Tarihçemiz Metinleri</h4>
             <input type="text" value="${escapeHtml(h.baslik || "")}" oninput="SITE_DATA.hikaye.baslik=this.value; renderStory();" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-sm" />
             <input type="text" placeholder="Tarihçe görseli (örn: IMG_0617.jpeg)" value="${escapeHtml(h.foto || "")}" oninput="SITE_DATA.hikaye.foto=this.value; renderStory();" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-xs" />
+            <input type="text" placeholder="Tanıtım videosu (tanitim.mp4 veya YouTube linki)" value="${escapeHtml(h.videoUrl || "tanitim.mp4")}" oninput="SITE_DATA.hikaye.videoUrl=this.value;" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-xs" />
             <textarea rows="3" oninput="SITE_DATA.hikaye.paragraf1=this.value; renderStory();" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-xs">${escapeHtml(h.paragraf1 || "")}</textarea>
             <textarea rows="3" oninput="SITE_DATA.hikaye.paragraf2=this.value; renderStory();" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-xs">${escapeHtml(h.paragraf2 || "")}</textarea>
           </div>
