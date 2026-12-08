@@ -843,7 +843,7 @@
     <div class="px-6 py-4 bg-obsidian text-white flex items-center justify-between shrink-0">
       <div>
         <h3 class="font-editorial text-2xl font-semibold">Site Yönetim Paneli</h3>
-        <p class="text-[11px] text-bronzeLight">Değişiklikler anında önizlenir · Kalıcılık için veri.json indirin</p>
+        <p class="text-[11px] text-bronzeLight">Değişiklikler anında önizlenir · Tek tıkla canlı yayınlayın</p>
       </div>
       <button type="button" onclick="closeAdminDrawer()" class="p-2 rounded-lg hover:bg-white/10 text-white">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -869,20 +869,13 @@
     <!-- Alt Sabit Aksiyon Çubuğu -->
     <div class="px-5 py-4 bg-white border-t border-sandBorder flex flex-wrap items-center justify-between gap-2.5 shrink-0">
       <div class="flex flex-wrap items-center gap-2">
-        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-sandBorder hover:border-bronze text-xs font-semibold text-obsidian bg-linen">
-          <i data-lucide="image" class="w-3.5 h-3.5 text-bronzeDark"></i>
-          <span>Fotoğraf Önizle</span>
-          <input type="file" accept="image/*" multiple onchange="handleLocalPreviewFiles(event)" class="hidden" />
-        </label>
-        <button type="button" onclick="openResizerModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-sandBorder hover:border-bronze text-xs font-semibold text-obsidian bg-linen">
-          <i data-lucide="minimize-2" class="w-3.5 h-3.5 text-bronzeDark"></i>
-          <span>Fotoğraf Küçült</span>
+        <button id="admin-publish-btn" type="button" onclick="publishLiveToGitHub()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-semibold shadow-sm transition-colors">
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+          <span id="admin-publish-btn-text">Canlı Yayınla</span>
         </button>
-      </div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="downloadVeriJson()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-obsidian hover:bg-charcoal text-white text-xs font-semibold">
+        <button type="button" onclick="downloadVeriJson()" title="Yedek olarak veri.json indir" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-obsidian hover:bg-charcoal text-white text-xs font-semibold">
           <i data-lucide="download" class="w-3.5 h-3.5 text-bronzeLight"></i>
-          <span>Kaydet ve veri.json İndir</span>
+          <span>veri.json İndir</span>
         </button>
         <button type="button" onclick="logoutAdmin()" class="px-3 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold">
           Çıkış
@@ -1114,6 +1107,8 @@
     let currentLightboxIndex = 0;
     let currentAdminTab = "logo";
     let isAdminAuthenticated = false;
+    let adminSessionPassword = "";
+    let isPublishingLive = false;
     let resizedFilesQueue = [];
     let gaLoaded = false;
 
@@ -2185,6 +2180,7 @@
         const data = await resp.json().catch(() => ({}));
         if (resp.ok && data.ok) {
           isAdminAuthenticated = true;
+          adminSessionPassword = sifre;
           closeLoginModal();
           openAdminDrawer();
           showToast("Yönetim paneline giriş yapıldı.", "success");
@@ -2222,6 +2218,7 @@
 
     function logoutAdmin() {
       isAdminAuthenticated = false;
+      adminSessionPassword = "";
       closeAdminDrawer();
       if (window.location.hash === "#yonetim") {
         try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
@@ -2296,18 +2293,37 @@
             </div>
           </div>
           <div class="space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="font-semibold text-sm text-obsidian">Tam Ekran Slider Fotoğrafları</h4>
-              <button type="button" onclick="addHeroSlide()" class="px-3 py-1.5 rounded-lg bg-obsidian text-white text-xs font-semibold">+ Slayt Ekle</button>
+              <div class="flex items-center gap-2">
+                <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-bronze/25 hover:bg-bronze/35 text-obsidian text-xs font-semibold">
+                  + Bilgisayardan Slayt Ekle
+                  <input type="file" accept="image/*" multiple onchange="handleHeroMultiUpload(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="addHeroSlide()" class="px-3 py-1.5 rounded-lg bg-obsidian text-white text-xs font-semibold">+ Manuel Ekle</button>
+              </div>
             </div>
             ${(h.slaytlar || []).map((s, idx) => `
-              <div class="p-3.5 rounded-xl bg-white border border-sandBorder space-y-2">
+              <div class="p-3.5 rounded-xl bg-white border border-sandBorder space-y-2.5">
                 <div class="flex items-center justify-between text-xs font-semibold text-bronzeDark">
                   <span>Slayt #${idx + 1}</span>
-                  <button type="button" onclick="removeHeroSlide(${idx})" class="text-red-600 hover:underline">Sil</button>
+                  <div class="flex items-center gap-3">
+                    <label class="cursor-pointer text-obsidian hover:text-bronzeDark underline">
+                      Fotoğrafı Değiştir
+                      <input type="file" accept="image/*" onchange="handleHeroSlidePhotoUpload(event, ${idx})" class="hidden" />
+                    </label>
+                    <button type="button" onclick="removeHeroSlide(${idx})" class="text-red-600 hover:underline">Sil</button>
+                  </div>
                 </div>
-                <input type="text" placeholder="Dosya adı (örn: IMG_1251.jpeg)" value="${escapeHtml(s.foto || "")}" oninput="SITE_DATA.hero.slaytlar[${idx}].foto=this.value; renderHero();" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-xs" />
-                <input type="text" placeholder="Slayt açıklaması" value="${escapeHtml(s.baslik || "")}" oninput="SITE_DATA.hero.slaytlar[${idx}].baslik=this.value; renderHero();" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-xs" />
+                <div class="flex items-center gap-3">
+                  <div class="w-24 h-14 rounded-lg overflow-hidden bg-obsidian border border-sandBorder shrink-0">
+                    ${imgTag(s.foto || "", s.baslik || "Slayt", "w-full h-full object-cover")}
+                  </div>
+                  <div class="flex-1 space-y-1.5">
+                    <input type="text" placeholder="Dosya adı (örn: IMG_1251.jpeg)" value="${escapeHtml((s.foto || "").startsWith("data:") ? "(Yüklenmeye hazır yeni görsel)" : (s.foto || ""))}" ${(s.foto || "").startsWith("data:") ? "readonly" : ""} oninput="SITE_DATA.hero.slaytlar[${idx}].foto=this.value; renderHero();" class="w-full px-3 py-1.5 rounded-lg border border-sandBorder text-xs" />
+                    <input type="text" placeholder="Slayt açıklaması" value="${escapeHtml(s.baslik || "")}" oninput="SITE_DATA.hero.slaytlar[${idx}].baslik=this.value; renderHero();" class="w-full px-3 py-1.5 rounded-lg border border-sandBorder text-xs" />
+                  </div>
+                </div>
               </div>
             `).join("")}
           </div>
@@ -2394,9 +2410,20 @@
         const faqs = SITE_DATA.sss || [];
         host.innerHTML = `
           <div class="p-4 rounded-xl bg-white border border-sandBorder space-y-3">
-            <h4 class="font-semibold text-sm text-obsidian">Tarihçemiz Metinleri</h4>
+            <h4 class="font-semibold text-sm text-obsidian">Tarihçemiz Metinleri & Görseli</h4>
             <input type="text" value="${escapeHtml(h.baslik || "")}" oninput="SITE_DATA.hikaye.baslik=this.value; renderStory();" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-sm" />
-            <input type="text" placeholder="Tarihçe görseli (örn: IMG_0617.jpeg)" value="${escapeHtml(h.foto || "")}" oninput="SITE_DATA.hikaye.foto=this.value; renderStory();" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-xs" />
+            <div class="flex items-center gap-3 p-2.5 rounded-lg bg-linen/70 border border-sandBorder">
+              <div class="w-16 h-16 rounded-lg overflow-hidden bg-obsidian shrink-0">
+                ${imgTag(h.foto || "IMG_0617.jpeg", "Tarihçe", "w-full h-full object-cover")}
+              </div>
+              <div class="flex-1 space-y-1.5">
+                <label class="inline-block cursor-pointer px-3 py-1.5 rounded-lg bg-obsidian hover:bg-charcoal text-white text-xs font-semibold">
+                  Bilgisayardan Fotoğraf Seç
+                  <input type="file" accept="image/*" onchange="handleStoryPhotoUpload(event)" class="hidden" />
+                </label>
+                <input type="text" placeholder="Veya dosya adı (örn: IMG_0617.jpeg)" value="${escapeHtml((h.foto || "").startsWith("data:") ? "(Yüklenmeye hazır yeni görsel)" : (h.foto || ""))}" ${(h.foto || "").startsWith("data:") ? "readonly" : ""} oninput="SITE_DATA.hikaye.foto=this.value; renderStory();" class="w-full px-2.5 py-1.5 rounded-lg border border-sandBorder text-xs bg-white" />
+              </div>
+            </div>
             <input type="text" placeholder="Tanıtım videosu (tanitim.mp4 veya YouTube linki)" value="${escapeHtml(h.videoUrl || "tanitim.mp4")}" oninput="SITE_DATA.hikaye.videoUrl=this.value;" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-xs" />
             <textarea rows="3" oninput="SITE_DATA.hikaye.paragraf1=this.value; renderStory();" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-xs">${escapeHtml(h.paragraf1 || "")}</textarea>
             <textarea rows="3" oninput="SITE_DATA.hikaye.paragraf2=this.value; renderStory();" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-xs">${escapeHtml(h.paragraf2 || "")}</textarea>
@@ -2421,21 +2448,40 @@
       } else if (currentAdminTab === "galeri") {
         const items = SITE_DATA.galeri || [];
         host.innerHTML = `
-          <div class="flex items-center justify-between">
-            <h4 class="font-semibold text-sm text-obsidian">Fotoğraf Galerisi</h4>
-            <button type="button" onclick="addGalleryItem()" class="px-3 py-1.5 rounded-lg bg-obsidian text-white text-xs font-semibold">+ Fotoğraf Ekle</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-semibold text-sm text-obsidian">Fotoğraf Galerisi (${items.length})</h4>
+            <div class="flex items-center gap-2">
+              <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-bronze/25 hover:bg-bronze/35 text-obsidian text-xs font-semibold">
+                + Bilgisayardan Fotoğraf Ekle
+                <input type="file" accept="image/*" multiple onchange="handleGalleryMultiUpload(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="addGalleryItem()" class="px-3 py-1.5 rounded-lg bg-obsidian text-white text-xs font-semibold">+ Manuel Ekle</button>
+            </div>
           </div>
           ${items.map((g, idx) => `
-            <div class="p-3.5 rounded-xl bg-white border border-sandBorder space-y-2">
-              <div class="flex justify-between text-xs font-semibold text-bronzeDark">
+            <div class="p-3.5 rounded-xl bg-white border border-sandBorder space-y-2.5">
+              <div class="flex justify-between items-center text-xs font-semibold text-bronzeDark">
                 <span>Kare #${idx + 1}</span>
-                <button type="button" onclick="removeGalleryItem(${idx})" class="text-red-600 hover:underline">Sil</button>
+                <div class="flex items-center gap-3">
+                  <label class="cursor-pointer text-obsidian hover:text-bronzeDark underline">
+                    Fotoğrafı Değiştir
+                    <input type="file" accept="image/*" onchange="handleGalleryItemPhotoUpload(event, ${idx})" class="hidden" />
+                  </label>
+                  <button type="button" onclick="removeGalleryItem(${idx})" class="text-red-600 hover:underline">Sil</button>
+                </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input type="text" placeholder="Dosya adı (IMG_1251.jpeg)" value="${escapeHtml(g.foto || "")}" oninput="SITE_DATA.galeri[${idx}].foto=this.value; renderGallery();" class="px-3 py-2 rounded-lg border border-sandBorder text-xs" />
-                <input type="text" placeholder="Kategori (Mimari, Odalar...)" value="${escapeHtml(g.kategori || "")}" oninput="SITE_DATA.galeri[${idx}].kategori=this.value; renderGallery();" class="px-3 py-2 rounded-lg border border-sandBorder text-xs" />
+              <div class="flex items-start gap-3">
+                <div class="w-24 h-16 rounded-lg overflow-hidden bg-obsidian border border-sandBorder shrink-0">
+                  ${imgTag(g.foto || "", g.baslik || "Galeri", "w-full h-full object-cover")}
+                </div>
+                <div class="flex-1 space-y-2">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" placeholder="Dosya adı (IMG_1251.jpeg)" value="${escapeHtml((g.foto || "").startsWith("data:") ? "(Yüklenmeye hazır yeni görsel)" : (g.foto || ""))}" ${(g.foto || "").startsWith("data:") ? "readonly" : ""} oninput="SITE_DATA.galeri[${idx}].foto=this.value; renderGallery();" class="px-3 py-1.5 rounded-lg border border-sandBorder text-xs" />
+                    <input type="text" placeholder="Kategori (Mimari, Odalar...)" value="${escapeHtml(g.kategori || "")}" oninput="SITE_DATA.galeri[${idx}].kategori=this.value; renderGallery();" class="px-3 py-1.5 rounded-lg border border-sandBorder text-xs" />
+                  </div>
+                  <input type="text" placeholder="Fotoğraf başlığı" value="${escapeHtml(g.baslik || "")}" oninput="SITE_DATA.galeri[${idx}].baslik=this.value; renderGallery();" class="w-full px-3 py-1.5 rounded-lg border border-sandBorder text-xs" />
+                </div>
               </div>
-              <input type="text" placeholder="Fotoğraf başlığı" value="${escapeHtml(g.baslik || "")}" oninput="SITE_DATA.galeri[${idx}].baslik=this.value; renderGallery();" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-xs" />
             </div>
           `).join("")}
         `;
@@ -2573,7 +2619,7 @@
         SITE_DATA.marka.logoUrl = dataUrl;
         renderBrandAndContact();
         renderAdminTabContent();
-        showToast("Logo yüklendi! Kalıcı olması için veri.json indirip GitHub'a yükleyin.", "success");
+        showToast("Logo önizlemeye eklendi! Canlıya almak için 'Canlı Yayınla' butonuna basın.", "success");
       } catch (err) {
         showToast("Logo işlenirken bir hata oluştu.", "error");
       }
@@ -2586,6 +2632,217 @@
       renderAdminTabContent();
     }
     window.removeLogo = removeLogo;
+
+    async function handleHeroSlidePhotoUpload(e, idx) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !SITE_DATA.hero.slaytlar[idx]) return;
+      try {
+        const dataUrl = await compressImageToDataUrl(file, 1600, 0.8);
+        SITE_DATA.hero.slaytlar[idx].foto = dataUrl;
+        renderHero();
+        renderAdminTabContent();
+        showToast("Slayt fotoğrafı güncellendi. Canlıya almak için 'Canlı Yayınla'ya basın.", "success");
+      } catch (err) {
+        showToast("Fotoğraf işlenirken bir hata oluştu.", "error");
+      }
+    }
+    window.handleHeroSlidePhotoUpload = handleHeroSlidePhotoUpload;
+
+    async function handleHeroMultiUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageToDataUrl(file, 1600, 0.8);
+          const cleanTitle = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ");
+          SITE_DATA.hero.slaytlar.push({ foto: dataUrl, baslik: cleanTitle || "Kars Cumhuriyet Oteli" });
+        } catch (err) { /* yoksay */ }
+      }
+      renderHero();
+      renderAdminTabContent();
+      showToast(`${files.length} yeni slayt eklendi. Canlıya almak için 'Canlı Yayınla'ya basın.`, "success");
+    }
+    window.handleHeroMultiUpload = handleHeroMultiUpload;
+
+    async function handleStoryPhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageToDataUrl(file, 1280, 0.8);
+        SITE_DATA.hikaye.foto = dataUrl;
+        renderStory();
+        renderAdminTabContent();
+        showToast("Tarihçe fotoğrafı güncellendi. Canlıya almak için 'Canlı Yayınla'ya basın.", "success");
+      } catch (err) {
+        showToast("Fotoğraf işlenirken bir hata oluştu.", "error");
+      }
+    }
+    window.handleStoryPhotoUpload = handleStoryPhotoUpload;
+
+    async function handleGalleryMultiUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageToDataUrl(file, 1440, 0.8);
+          const cleanTitle = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ");
+          SITE_DATA.galeri.unshift({
+            foto: dataUrl,
+            baslik: cleanTitle || "Kars Cumhuriyet Oteli",
+            kategori: "İç Mekan"
+          });
+        } catch (err) { /* yoksay */ }
+      }
+      renderGallery();
+      renderAdminTabContent();
+      showToast(`${files.length} fotoğraf galeriye eklendi. Canlıya almak için 'Canlı Yayınla'ya basın.`, "success");
+    }
+    window.handleGalleryMultiUpload = handleGalleryMultiUpload;
+
+    async function handleGalleryItemPhotoUpload(e, idx) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !SITE_DATA.galeri[idx]) return;
+      try {
+        const dataUrl = await compressImageToDataUrl(file, 1440, 0.8);
+        SITE_DATA.galeri[idx].foto = dataUrl;
+        renderGallery();
+        renderAdminTabContent();
+        showToast("Galeri fotoğrafı güncellendi. Canlıya almak için 'Canlı Yayınla'ya basın.", "success");
+      } catch (err) {
+        showToast("Fotoğraf işlenirken bir hata oluştu.", "error");
+      }
+    }
+    window.handleGalleryItemPhotoUpload = handleGalleryItemPhotoUpload;
+
+    // Tüm yeni eklenen görselleri ve site verisini tek tıkla GitHub + Vercel üzerinden canlıya al
+    async function publishLiveToGitHub() {
+      if (isPublishingLive) return;
+      if (!isAdminAuthenticated || !adminSessionPassword) {
+        showToast("Canlı yayınlamak için lütfen önce yönetici şifrenizle giriş yapın.", "error");
+        openLoginModal();
+        return;
+      }
+
+      const btn = document.getElementById("admin-publish-btn");
+      const btnText = document.getElementById("admin-publish-btn-text");
+      const setBtnStatus = (text, disabled) => {
+        if (btn) btn.disabled = !!disabled;
+        if (btnText) btnText.textContent = text;
+      };
+
+      isPublishingLive = true;
+      setBtnStatus("Hazırlanıyor...", true);
+
+      try {
+        const payloadData = JSON.parse(JSON.stringify(SITE_DATA));
+        const uniqueDataUrls = new Map(); // dataUrl -> { yol, base64, dataUrl }
+        const stamp = Date.now();
+        let fileCounter = 0;
+
+        // Data URL biçimindeki tüm görselleri topla ve benzersiz dosya yolu üret
+        const registerIfDataUrl = (val, prefix) => {
+          if (typeof val !== "string") return val;
+          const match = val.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
+          if (!match) return val;
+          if (uniqueDataUrls.has(val)) return uniqueDataUrls.get(val).yol;
+
+          fileCounter += 1;
+          const rawExt = match[1].toLowerCase();
+          const ext = rawExt === "png" ? "png" : rawExt === "webp" ? "webp" : "jpeg";
+          const yol = `gorseller/${prefix}-${stamp}-${fileCounter}.${ext}`;
+          uniqueDataUrls.set(val, { yol, base64: match[2], dataUrl: val });
+          return yol;
+        };
+
+        // 1. Logo
+        if (payloadData.marka && payloadData.marka.logoUrl) {
+          payloadData.marka.logoUrl = registerIfDataUrl(payloadData.marka.logoUrl, "logo");
+        }
+        // 2. Hero slaytları
+        if (payloadData.hero && Array.isArray(payloadData.hero.slaytlar)) {
+          payloadData.hero.slaytlar.forEach((s) => {
+            if (s && s.foto) s.foto = registerIfDataUrl(s.foto, "hero");
+          });
+        }
+        // 3. Tarihçe fotoğrafı
+        if (payloadData.hikaye && payloadData.hikaye.foto) {
+          payloadData.hikaye.foto = registerIfDataUrl(payloadData.hikaye.foto, "tarihce");
+        }
+        // 4. Oda fotoğrafları
+        if (Array.isArray(payloadData.odalar)) {
+          payloadData.odalar.forEach((oda) => {
+            const list = getRoomPhotos(oda);
+            oda.fotograflar = list.map((p) => registerIfDataUrl(p, "oda"));
+            delete oda.fotograf;
+            delete oda.foto;
+          });
+        }
+        // 5. Galeri fotoğrafları
+        if (Array.isArray(payloadData.galeri)) {
+          payloadData.galeri.forEach((g) => {
+            if (g && g.foto) g.foto = registerIfDataUrl(g.foto, "galeri");
+          });
+        }
+
+        // Her yeni görseli ayrı ayrı Git Blob olarak yükle (4.5 MB sunucu limitine takılmaz)
+        const uploadItems = Array.from(uniqueDataUrls.values());
+        const uploadedBlobs = [];
+        for (let i = 0; i < uploadItems.length; i++) {
+          const item = uploadItems[i];
+          setBtnStatus(`Görsel yükleniyor (${i + 1}/${uploadItems.length})...`, true);
+
+          const blobResp = await fetch("/api/kaydet", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              sifre: adminSessionPassword,
+              islem: "blob",
+              yol: item.yol,
+              icerikBase64: item.base64
+            })
+          });
+          const blobData = await blobResp.json().catch(() => ({}));
+          if (!blobResp.ok || !blobData.ok) {
+            throw new Error(blobData.mesaj || "Görsel sunucuya yüklenemedi.");
+          }
+
+          uploadedBlobs.push({ yol: item.yol, sha: blobData.sha });
+          // Vercel 15-20 saniyelik yayını tamamlarken mevcut oturumda görselin anında görünmesi için önbelleğe al
+          LOCAL_PREVIEW_MAP[item.yol.toLowerCase()] = item.dataUrl;
+        }
+
+        // Tüm görselleri ve güncel veri.json dosyasını tek commit ile canlıya gönder
+        setBtnStatus("Canlıya yayınlanıyor...", true);
+        const pubResp = await fetch("/api/kaydet", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sifre: adminSessionPassword,
+            islem: "yayinla",
+            veri: payloadData,
+            dosyalar: uploadedBlobs
+          })
+        });
+        const pubData = await pubResp.json().catch(() => ({}));
+        if (!pubResp.ok || !pubData.ok) {
+          throw new Error(pubData.mesaj || "Canlı yayınlama sırasında hata oluştu.");
+        }
+
+        SITE_DATA = payloadData;
+        renderAll();
+        renderAdminTabContent();
+        showToast(
+          `Canlı yayına gönderildi! (${uploadedBlobs.length} yeni görsel) 15-20 saniye içinde tüm ziyaretçilerde aktif olacak.`,
+          "success"
+        );
+      } catch (err) {
+        showToast(err && err.message ? err.message : "Canlı yayınlama başarısız oldu.", "error");
+      } finally {
+        isPublishingLive = false;
+        setBtnStatus("Canlı Yayınla", false);
+      }
+    }
+    window.publishLiveToGitHub = publishLiveToGitHub;
 
     function addHeroSlide() {
       SITE_DATA.hero.slaytlar.push({ foto: "IMG_1251.jpeg", baslik: "Yeni Slayt Başlığı" });
@@ -2645,7 +2902,7 @@
       delete room.foto;
       renderRooms();
       renderAdminTabContent();
-      showToast(`${files.length} oda fotoğrafı eklendi. Kaydetmek için veri.json indirin.`, "success");
+      showToast(`${files.length} oda fotoğrafı eklendi. Canlıya almak için 'Canlı Yayınla'ya basın.`, "success");
     }
     window.handleRoomPhotoUpload = handleRoomPhotoUpload;
 
