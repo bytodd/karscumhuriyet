@@ -647,6 +647,9 @@
           <button type="button" onclick="openLegalModal('cerez')" class="hover:text-bronzeLight transition-colors underline-offset-4 hover:underline">
             Çerez Politikası
           </button>
+          <button type="button" onclick="openSustainabilityModal()" class="hover:text-bronzeLight transition-colors underline-offset-4 hover:underline font-medium text-linen/85">
+            Sürdürülebilirlik Politikamız
+          </button>
           <button type="button" onclick="openCookieBanner(true)" class="hover:text-bronzeLight transition-colors underline-offset-4 hover:underline">
             Çerez Tercihlerini Yönet
           </button>
@@ -748,6 +751,126 @@
         </button>
       </div>
       <div id="legal-modal-content" class="p-6 sm:p-8 overflow-y-auto text-sm text-stoneText leading-relaxed space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- 4B. SÜRDÜRÜLEBİLİRLİK YÖNETİM SİSTEMİ & POLİTİKAMIZ MODALI -->
+  <div id="sustainability-modal" onclick="if(event.target===this) closeSustainabilityModal()" class="hidden fixed inset-0 z-50 bg-obsidian/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-6xl w-full overflow-hidden shadow-2xl border border-sandBorder flex flex-col h-[92vh]">
+      <!-- Üst Başlık ve Doküman Künyesi -->
+      <div class="px-4 sm:px-6 py-3.5 bg-obsidian text-white flex flex-wrap items-center justify-between gap-3 shrink-0 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-emerald-900/60 border border-emerald-500/40 flex items-center justify-center text-emerald-300 shrink-0">
+            <i data-lucide="leaf" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-editorial text-xl sm:text-2xl font-semibold leading-tight text-white">Sürdürülebilirlik Politikamız & Yönetim Sistemi</h3>
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-bronzeLight/90 mt-0.5">
+              <span>Kars Cumhuriyet Oteli</span>
+              <span>•</span>
+              <span>Doküman No: SYS 001</span>
+              <span>•</span>
+              <span>Yayın: 17.03.2026</span>
+              <span>•</span>
+              <span>Rev: 00</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="sys-pdf-download-btn" href="surdurulebilirlik.pdf" download="Kars-Cumhuriyet-Oteli-Surdurulebilirlik-SYS001.pdf" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-bronze hover:bg-bronzeLight text-obsidian text-xs font-semibold transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">PDF İndir</span>
+          </a>
+          <a id="sys-pdf-newtab-btn" href="surdurulebilirlik.pdf" target="_blank" rel="noopener noreferrer" title="Yeni Sekmede Aç" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-bronzeLight"></i>
+            <span class="hidden md:inline">Yeni Sekme</span>
+          </a>
+          <button type="button" onclick="printSustainabilityDoc()" title="Yazdır" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors">
+            <i data-lucide="printer" class="w-3.5 h-3.5 text-bronzeLight"></i>
+            <span class="hidden md:inline">Yazdır</span>
+          </button>
+          <button type="button" onclick="closeSustainabilityModal()" aria-label="Kapat" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors">
+            <span>Kapat</span>
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Görünüm Sekmeleri (Orijinal Resimli PDF / Hızlı Web Metni) -->
+      <div class="px-4 sm:px-6 pt-2.5 bg-parchment border-b border-sandBorder flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <button type="button" id="sys-mode-pdf" onclick="switchSustainabilityMode('pdf')" class="px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-t-lg border-b-2">
+            Orijinal PDF (Resimli & Tam Format)
+          </button>
+          <button type="button" id="sys-mode-web" onclick="switchSustainabilityMode('web')" class="px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-t-lg border-b-2">
+            Hızlı Web Özeti
+          </button>
+        </div>
+
+        <!-- PDF Sayfa ve Yakınlaştırma Kontrolleri -->
+        <div id="sys-pdf-controls" class="flex items-center gap-2 pb-2 text-xs">
+          <button type="button" onclick="stepSysPdfPage(-1)" aria-label="Önceki Sayfa" class="w-7 h-7 rounded-md bg-white border border-sandBorder hover:border-bronze flex items-center justify-center text-obsidian">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <span id="sys-pdf-page-indicator" class="font-mono text-obsidian font-semibold px-1.5 min-w-[78px] text-center">1 / 55</span>
+          <button type="button" onclick="stepSysPdfPage(1)" aria-label="Sonraki Sayfa" class="w-7 h-7 rounded-md bg-white border border-sandBorder hover:border-bronze flex items-center justify-center text-obsidian">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <span class="w-px h-4 bg-sandBorder mx-1 hidden sm:inline-block"></span>
+          <button type="button" onclick="changeSysPdfZoom(-0.15)" aria-label="Küçült" class="w-7 h-7 rounded-md bg-white border border-sandBorder hover:border-bronze flex items-center justify-center text-obsidian">
+            <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+          </button>
+          <span id="sys-pdf-zoom-label" class="font-mono text-[11px] text-stoneText min-w-[42px] text-center">100%</span>
+          <button type="button" onclick="changeSysPdfZoom(0.15)" aria-label="Yakınlaştır" class="w-7 h-7 rounded-md bg-white border border-sandBorder hover:border-bronze flex items-center justify-center text-obsidian">
+            <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Orijinal PDF Bölümü (Bölüm Hızlı Geçiş + Sayfa Tuvali) -->
+      <div id="sys-pdf-panel" class="flex-1 flex flex-col min-h-0 bg-charcoal/95">
+        <div id="sys-pdf-bookmarks" class="px-4 sm:px-6 py-2 bg-obsidian/90 border-b border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
+
+        <!-- Yükleniyor Göstergesi -->
+        <div id="sys-pdf-loading" class="hidden flex-1 flex flex-col items-center justify-center text-center p-8 text-linen space-y-3">
+          <div class="w-10 h-10 rounded-full border-2 border-bronze/30 border-t-bronzeLight animate-spin"></div>
+          <div class="text-sm font-medium">Sürdürülebilirlik Yönetim Sistemi (PDF) yükleniyor...</div>
+          <div class="text-xs text-linen/60">Tüm görseller, tablolar ve haritalar yüksek çözünürlükte hazırlanıyor</div>
+        </div>
+
+        <!-- PDF Bulunamadı / Kurulum Yönlendirmesi -->
+        <div id="sys-pdf-fallback" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6 sm:p-10 bg-linen text-obsidian space-y-4 overflow-y-auto">
+          <div class="w-14 h-14 rounded-2xl bg-parchment border border-sandBorder flex items-center justify-center text-bronzeDark">
+            <i data-lucide="file-text" class="w-7 h-7"></i>
+          </div>
+          <h4 class="font-editorial text-3xl font-semibold text-obsidian">Orijinal Resimli PDF Henüz Yüklenmedi</h4>
+          <p class="text-sm text-stoneText max-w-xl leading-relaxed">
+            55 sayfalık belgenin tüm resimleri, grafikleri, tabloları ve Kars Avlaklar Haritası ile birebir kendi formatında açılması için elinizdeki PDF dosyasının adını
+            <code class="px-2 py-0.5 rounded bg-parchment border border-sandBorder text-obsidian font-mono text-xs font-semibold">surdurulebilirlik.pdf</code>
+            yaparak GitHub deponuzun ana dizinine (<code class="text-xs font-mono">index.html</code> yanına) yüklemeniz yeterlidir.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <label class="cursor-pointer inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-obsidian hover:bg-charcoal text-white text-xs font-semibold uppercase tracking-wider transition-colors">
+              <i data-lucide="upload" class="w-4 h-4 text-bronzeLight"></i>
+              <span>PDF'i Şimdi Önizle (Bilgisayardan Seç)</span>
+              <input type="file" accept="application/pdf" onchange="previewLocalSustainabilityPdf(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="switchSustainabilityMode('web')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-bronze hover:bg-bronzeLight text-obsidian text-xs font-semibold uppercase tracking-wider transition-colors">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+              <span>Hızlı Web Özetini Oku</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PDF Sayfalarının Yüksek Çözünürlüklü Akış Alanı -->
+        <div id="sys-pdf-stage" class="flex-1 overflow-y-auto p-3 sm:p-6 space-y-5 flex flex-col items-center"></div>
+      </div>
+
+      <!-- Hızlı Web Özeti Bölümü -->
+      <div id="sys-web-panel" class="hidden flex-1 flex flex-col min-h-0 bg-white">
+        <div id="sustainability-nav" class="px-4 sm:px-6 py-2.5 bg-parchment/70 border-b border-sandBorder flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0"></div>
+        <div id="sustainability-modal-content" class="flex-1 p-5 sm:p-8 overflow-y-auto text-sm text-stoneText leading-relaxed space-y-8 scroll-smooth"></div>
+      </div>
     </div>
   </div>
 
@@ -1085,7 +1208,8 @@
         unvan: "Kars Cumhuriyet Oteli İşletmeciliği",
         bannerAciklama: "",
         ozelKvkkMetni: "",
-        ozelCerezMetni: ""
+        ozelCerezMetni: "",
+        surdurulebilirlikPdfUrl: "surdurulebilirlik.pdf"
       },
       seo: {
         title: "Kars Cumhuriyet Oteli — 1878 Baltık Mimari & Tarihi Butik Otel | Kars Merkez",
@@ -2221,6 +2345,695 @@
     }
     window.switchLegalTab = switchLegalTab;
 
+    // ================= SÜRDÜRÜLEBİLİRLİK POLİTİKASI MODALI (SYS 001) =================
+
+    const SYS_PDF_BOOKMARKS = [
+      { ad: "Kapak (S.1)", sayfa: 1 },
+      { ad: "Rapor Hakkında (S.4)", sayfa: 4 },
+      { ad: "İçindekiler (S.5)", sayfa: 5 },
+      { ad: "Politikamız (S.6)", sayfa: 6 },
+      { ad: "Ekip & PUKÖ (S.10)", sayfa: 10 },
+      { ad: "Erişilebilirlik & Satın Alma (S.16)", sayfa: 16 },
+      { ad: "Çevre, Enerji & Su (S.18)", sayfa: 18 },
+      { ad: "Kars Tarihi Miras (S.24)", sayfa: 24 },
+      { ad: "Kurumsal Politikalar (S.26)", sayfa: 26 },
+      { ad: "Ziyaretçi Kuralları (S.35)", sayfa: 35 },
+      { ad: "Avlaklar & Biyoçeşitlilik (S.50)", sayfa: 50 },
+      { ad: "Ulaşım & Bisiklet (S.53)", sayfa: 53 }
+    ];
+
+    let sysActiveMode = "pdf";
+    let sysPdfDoc = null;
+    let sysPdfLoadedUrl = "";
+    let sysPdfCurrentPage = 1;
+    let sysPdfZoom = 1.0;
+    let sysPdfObserver = null;
+    let sysPdfRenderedPages = new Set();
+    let sysPdfRenderingPages = new Set();
+    let pdfJsLoadPromise = null;
+
+    function loadPdfJsLibrary() {
+      if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+      if (pdfJsLoadPromise) return pdfJsLoadPromise;
+      pdfJsLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        s.async = true;
+        s.onload = () => {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+              "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+            resolve(window.pdfjsLib);
+          } else {
+            reject(new Error("PDF.js başlatılamadı."));
+          }
+        };
+        s.onerror = () => reject(new Error("PDF görüntüleyici kütüphanesi yüklenemedi."));
+        document.head.appendChild(s);
+      });
+      return pdfJsLoadPromise;
+    }
+
+    function renderSysPdfBookmarks() {
+      const bar = document.getElementById("sys-pdf-bookmarks");
+      if (!bar) return;
+      const total = sysPdfDoc ? sysPdfDoc.numPages : 55;
+      bar.innerHTML = SYS_PDF_BOOKMARKS
+        .filter((b) => b.sayfa <= total)
+        .map((b) => `
+          <button type="button" onclick="jumpToSysPdfPage(${b.sayfa})" class="px-2.5 py-1 rounded-md bg-white/10 hover:bg-bronze hover:text-obsidian text-linen/90 text-[11px] font-medium whitespace-nowrap transition-colors">
+            ${escapeHtml(b.ad)}
+          </button>
+        `).join("");
+    }
+
+    function updateSysPdfToolbar() {
+      const indicator = document.getElementById("sys-pdf-page-indicator");
+      const zoomLabel = document.getElementById("sys-pdf-zoom-label");
+      const total = sysPdfDoc ? sysPdfDoc.numPages : 55;
+      if (indicator) indicator.textContent = `${sysPdfCurrentPage} / ${total}`;
+      if (zoomLabel) zoomLabel.textContent = `${Math.round(sysPdfZoom * 100)}%`;
+    }
+
+    async function renderSingleSysPdfPage(pageNum) {
+      if (!sysPdfDoc || sysPdfRenderedPages.has(pageNum) || sysPdfRenderingPages.has(pageNum)) return;
+      const pageWrap = document.getElementById(`sys-pdf-page-${pageNum}`);
+      const stage = document.getElementById("sys-pdf-stage");
+      if (!pageWrap || !stage) return;
+
+      sysPdfRenderingPages.add(pageNum);
+      try {
+        const page = await sysPdfDoc.getPage(pageNum);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const availWidth = Math.max(280, Math.min(stage.clientWidth - 32, 920));
+        const fitScale = availWidth / baseViewport.width;
+        const cssScale = fitScale * sysPdfZoom;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        const cssViewport = page.getViewport({ scale: cssScale });
+        const renderViewport = page.getViewport({ scale: cssScale * dpr });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.floor(renderViewport.width);
+        canvas.height = Math.floor(renderViewport.height);
+        canvas.style.width = `${Math.floor(cssViewport.width)}px`;
+        canvas.style.height = `${Math.floor(cssViewport.height)}px`;
+        canvas.className = "block bg-white rounded-sm shadow-2xl mx-auto";
+
+        const ctx = canvas.getContext("2d", { alpha: false });
+        await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+
+        // Boyut değiştiyse (zoom yenilendiyse) eski çizimi atla
+        if (!document.body.contains(pageWrap)) return;
+
+        pageWrap.innerHTML = "";
+        pageWrap.style.minHeight = "";
+        pageWrap.appendChild(canvas);
+
+        const footer = document.createElement("div");
+        footer.className = "text-[11px] font-mono text-linen/60 text-center mt-1.5";
+        footer.textContent = `Sayfa ${pageNum} / ${sysPdfDoc.numPages}`;
+        pageWrap.appendChild(footer);
+
+        sysPdfRenderedPages.add(pageNum);
+      } catch (e) {
+        // Sayfa çizim hatası olursa sessizce geç
+      } finally {
+        sysPdfRenderingPages.delete(pageNum);
+      }
+    }
+
+    async function buildSysPdfPages() {
+      const stage = document.getElementById("sys-pdf-stage");
+      if (!stage || !sysPdfDoc) return;
+
+      if (sysPdfObserver) {
+        sysPdfObserver.disconnect();
+        sysPdfObserver = null;
+      }
+      sysPdfRenderedPages.clear();
+      sysPdfRenderingPages.clear();
+      stage.innerHTML = "";
+
+      const firstPage = await sysPdfDoc.getPage(1);
+      const firstVp = firstPage.getViewport({ scale: 1 });
+      const availWidth = Math.max(280, Math.min(stage.clientWidth - 32, 920));
+      const estWidth = Math.floor(availWidth * sysPdfZoom);
+      const estHeight = Math.floor((firstVp.height / firstVp.width) * estWidth);
+
+      const frag = document.createDocumentFragment();
+      for (let p = 1; p <= sysPdfDoc.numPages; p++) {
+        const wrap = document.createElement("div");
+        wrap.id = `sys-pdf-page-${p}`;
+        wrap.setAttribute("data-page-num", String(p));
+        wrap.className = "w-full flex flex-col items-center justify-center shrink-0";
+        wrap.style.minHeight = `${estHeight + 24}px`;
+        wrap.innerHTML = `
+          <div style="width:${estWidth}px; height:${estHeight}px; max-width:100%;" class="rounded-sm bg-white/10 border border-white/10 flex flex-col items-center justify-center text-linen/60 text-xs gap-2">
+            <span class="font-mono">Sayfa ${p} / ${sysPdfDoc.numPages}</span>
+          </div>
+        `;
+        frag.appendChild(wrap);
+      }
+      stage.appendChild(frag);
+
+      sysPdfObserver = new IntersectionObserver(
+        (entries) => {
+          let bestVisiblePage = null;
+          entries.forEach((entry) => {
+            const pNum = Number(entry.target.getAttribute("data-page-num") || "0");
+            if (!pNum) return;
+            if (entry.isIntersecting) {
+              renderSingleSysPdfPage(pNum);
+              if (pNum + 1 <= sysPdfDoc.numPages) renderSingleSysPdfPage(pNum + 1);
+              if (bestVisiblePage === null || pNum < bestVisiblePage) bestVisiblePage = pNum;
+            }
+          });
+          if (bestVisiblePage !== null) {
+            sysPdfCurrentPage = bestVisiblePage;
+            updateSysPdfToolbar();
+          }
+        },
+        { root: stage, rootMargin: "500px 0px", threshold: 0.05 }
+      );
+
+      for (let p = 1; p <= sysPdfDoc.numPages; p++) {
+        const el = document.getElementById(`sys-pdf-page-${p}`);
+        if (el) sysPdfObserver.observe(el);
+      }
+
+      renderSysPdfBookmarks();
+      updateSysPdfToolbar();
+      renderSingleSysPdfPage(1);
+      if (sysPdfDoc.numPages > 1) renderSingleSysPdfPage(2);
+    }
+
+    async function loadSustainabilityPdf(customUrl) {
+      const loadingEl = document.getElementById("sys-pdf-loading");
+      const fallbackEl = document.getElementById("sys-pdf-fallback");
+      const stageEl = document.getElementById("sys-pdf-stage");
+      const dlBtn = document.getElementById("sys-pdf-download-btn");
+      const tabBtn = document.getElementById("sys-pdf-newtab-btn");
+
+      const pdfUrl = (customUrl || SITE_DATA.kvkk?.surdurulebilirlikPdfUrl || "surdurulebilirlik.pdf").trim() || "surdurulebilirlik.pdf";
+      if (dlBtn) dlBtn.href = pdfUrl;
+      if (tabBtn) tabBtn.href = pdfUrl;
+
+      // Aynı PDF zaten yüklendiyse tekrar indirme
+      if (sysPdfDoc && sysPdfLoadedUrl === pdfUrl && stageEl && stageEl.children.length > 0) {
+        if (loadingEl) loadingEl.classList.add("hidden");
+        if (fallbackEl) fallbackEl.classList.add("hidden");
+        stageEl.classList.remove("hidden");
+        return;
+      }
+
+      if (fallbackEl) fallbackEl.classList.add("hidden");
+      if (stageEl) stageEl.classList.add("hidden");
+      if (loadingEl) loadingEl.classList.remove("hidden");
+
+      try {
+        const isBlob = pdfUrl.startsWith("blob:");
+        if (!isBlob) {
+          const checkRes = await fetch(`${pdfUrl}${pdfUrl.includes("?") ? "&" : "?"}t=${Date.now()}`, {
+            method: "GET",
+            headers: { Range: "bytes=0-15" },
+            cache: "no-store"
+          });
+          if (!checkRes.ok) throw new Error("PDF_NOT_FOUND");
+          const ct = (checkRes.headers.get("content-type") || "").toLowerCase();
+          if (ct.includes("text/html")) throw new Error("PDF_NOT_FOUND");
+        }
+
+        const pdfjsLib = await loadPdfJsLibrary();
+        const loadingTask = pdfjsLib.getDocument({
+          url: isBlob ? pdfUrl : `${pdfUrl}${pdfUrl.includes("?") ? "&" : "?"}v=${Date.now()}`,
+          cMapUrl: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/",
+          cMapPacked: true,
+          standardFontDataUrl: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/"
+        });
+
+        sysPdfDoc = await loadingTask.promise;
+        sysPdfLoadedUrl = pdfUrl;
+        sysPdfCurrentPage = 1;
+
+        if (loadingEl) loadingEl.classList.add("hidden");
+        if (stageEl) stageEl.classList.remove("hidden");
+        await buildSysPdfPages();
+      } catch (err) {
+        if (loadingEl) loadingEl.classList.add("hidden");
+        // PDF.js CDN engelliyse ancak dosya sunucuda varsa yerleşik iframe ile göster
+        if (err && err.message !== "PDF_NOT_FOUND" && stageEl) {
+          stageEl.classList.remove("hidden");
+          stageEl.innerHTML = `<iframe src="${escapeHtml(pdfUrl)}#view=FitH" title="Sürdürülebilirlik Yönetim Sistemi PDF" class="w-full h-full min-h-[70vh] rounded-lg bg-white border-0"></iframe>`;
+        } else if (fallbackEl) {
+          fallbackEl.classList.remove("hidden");
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+    }
+
+    function previewLocalSustainabilityPdf(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const blobUrl = URL.createObjectURL(file);
+      loadSustainabilityPdf(blobUrl);
+      showToast("PDF belgesi tüm görselleriyle önizleniyor.", "success");
+    }
+    window.previewLocalSustainabilityPdf = previewLocalSustainabilityPdf;
+
+    function jumpToSysPdfPage(pageNum) {
+      if (!sysPdfDoc) return;
+      const clamped = Math.max(1, Math.min(sysPdfDoc.numPages, Number(pageNum) || 1));
+      sysPdfCurrentPage = clamped;
+      updateSysPdfToolbar();
+      const target = document.getElementById(`sys-pdf-page-${clamped}`);
+      const stage = document.getElementById("sys-pdf-stage");
+      if (target && stage) {
+        stage.scrollTo({ top: target.offsetTop - stage.offsetTop - 12, behavior: "smooth" });
+        renderSingleSysPdfPage(clamped);
+        if (clamped + 1 <= sysPdfDoc.numPages) renderSingleSysPdfPage(clamped + 1);
+      }
+    }
+    window.jumpToSysPdfPage = jumpToSysPdfPage;
+
+    function stepSysPdfPage(delta) {
+      jumpToSysPdfPage(sysPdfCurrentPage + delta);
+    }
+    window.stepSysPdfPage = stepSysPdfPage;
+
+    function changeSysPdfZoom(delta) {
+      if (!sysPdfDoc) return;
+      const next = Math.max(0.7, Math.min(1.8, Number((sysPdfZoom + delta).toFixed(2))));
+      if (next === sysPdfZoom) return;
+      const keepPage = sysPdfCurrentPage;
+      sysPdfZoom = next;
+      updateSysPdfToolbar();
+      buildSysPdfPages().then(() => jumpToSysPdfPage(keepPage));
+    }
+    window.changeSysPdfZoom = changeSysPdfZoom;
+
+    function switchSustainabilityMode(mode) {
+      sysActiveMode = mode === "web" ? "web" : "pdf";
+      const isPdf = sysActiveMode === "pdf";
+
+      const tabPdf = document.getElementById("sys-mode-pdf");
+      const tabWeb = document.getElementById("sys-mode-web");
+      const panelPdf = document.getElementById("sys-pdf-panel");
+      const panelWeb = document.getElementById("sys-web-panel");
+      const controls = document.getElementById("sys-pdf-controls");
+
+      if (tabPdf) tabPdf.className = `px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-t-lg border-b-2 transition-colors ${isPdf ? "border-bronze text-obsidian bg-white" : "border-transparent text-stoneText hover:text-obsidian"}`;
+      if (tabWeb) tabWeb.className = `px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-t-lg border-b-2 transition-colors ${!isPdf ? "border-bronze text-obsidian bg-white" : "border-transparent text-stoneText hover:text-obsidian"}`;
+      if (panelPdf) panelPdf.classList.toggle("hidden", !isPdf);
+      if (panelWeb) panelWeb.classList.toggle("hidden", isPdf);
+      if (controls) controls.classList.toggle("hidden", !isPdf);
+
+      if (isPdf) {
+        loadSustainabilityPdf();
+      } else {
+        renderSustainabilityModalContent();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+    window.switchSustainabilityMode = switchSustainabilityMode;
+
+    const SUSTAINABILITY_SECTIONS = [
+      {
+        id: "sys-giris",
+        kisaAd: "Giriş & Politika",
+        baslik: "Giriş, Rapor Hakkında ve Sürdürülebilirlik Politikası",
+        html: `
+          <blockquote class="p-4 sm:p-5 rounded-xl bg-parchment/80 border-l-4 border-bronze text-obsidian font-editorial text-lg sm:text-xl italic leading-relaxed">
+            "Sürdürülebilir turizm ve kalkınma konusunda sorumluluklarımızın bilincinde ve kararlıyız. Gelecek nesiller için daha iyi bir dünya bırakmaya çalışıyoruz. Kurumsal vizyonumuz, misyonumuz, kültürümüz, değerlerimiz ve etik ilkelerimiz bu sorumluluklarımızı yerine getirirken bize yön veriyor."
+          </blockquote>
+          <p>Turizm sektörünün önde gelen turizm markalarından biri olarak sürdürülebilir turizm konusunda sorumluluklarımızın bilincindeyiz. Bu yüzden sadece misafirlerimizin değil çalışanlarımızın da bilinçlenmesini aynı derecede önemsiyoruz. Sosyal sorumluluk farkındalığını sürekli olarak artırıyor ve çevre dostu yönetim şeklini tutarlı bir biçimde uyguluyoruz. Yönetim şeklimizin temeli <strong>"sürdürülebilir turizm"</strong>e dayanıyor. Bizden sonraki nesile daha yaşanabilir bir çevre bırakmak için, ürün ve hizmetlerimizi en yüksek kalitede tutarken bile doğal kaynaklarımızı sürdürülebilir bir yöntemle kullanıyoruz. Şirket olarak, yeni bir şey yapmaktansa, eskiyi geri dönüştürerek yeni bir ürün sunmak ana mottolarımızdan birisidir.</p>
+
+          <h5 class="font-editorial text-2xl font-semibold text-obsidian pt-2">Rapor Hakkında</h5>
+          <p>Tesis olarak, faaliyetlerimiz ve etkileri hakkında paydaşlarımızı şeffaf ve etkin bir şekilde bilgilendirmek özel önem atfettiğimiz konuların başında gelmektedir. Bu doğrultuda senelik dönemlerle yayınlamayı hedeflediğimiz sürdürülebilirlik raporları şeffaf ve hesap verebilir bir organizasyon olmak adına yararlandığımız önemli bir araç konumunda olacaktır.</p>
+          <p>İş yaşamında faaliyet göstermeye başladığımız günden bu yana işimizin sürdürülebilirliği için hem sosyal hem de çevresel içerikli pek çok yatırım yaptık ve yapmaya devam ediyoruz. 2025 yılından itibaren üçlü performansımızı (ekonomik, çevresel ve sosyal sürdürülebilirlik) tüm paydaşlarımızla paylaşmak üzere çalışmalara başladık. Çevresel etkilerin azaltılması, enerji, su ve atık yönetimi, kültürel ve sosyal mirasın korunması, yerel halka ekonomik ve sosyal fayda sağlama ve çevreyi koruma konularında çalışmalarımıza kararlılıkla devam etmekteyiz.</p>
+
+          <h5 class="font-editorial text-2xl font-semibold text-obsidian pt-2">1. Hakkımızda & Sürdürülebilirlik Politikası</h5>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder space-y-1.5">
+              <div class="font-semibold text-obsidian">Çevresel Sorumluluk</div>
+              <p class="text-xs">Enerji ve su kaynaklarının verimli kullanımını teşvik ediyor ve atık miktarını azaltmayı hedefliyoruz. Yerel ekosistemi korumak ve biyoçeşitliliği desteklemek için çevresel etkileri minimize ediyor, geri dönüşüm ve atık yönetimi konusunda personelimize ve misafirlerimize bilinçlendirme yapıyoruz.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder space-y-1.5">
+              <div class="font-semibold text-obsidian">Sosyal ve Kültürel Hassasiyet</div>
+              <p class="text-xs">Yerel topluluklarla iş birliği yaparak ekonomik ve sosyal kalkınmayı destekliyoruz. Yerel kültürel değerleri ve mirası koruyor ve teşvik ediyoruz. Tüm personelimizin adil iş uygulamaları, eşitlik ve çeşitlilik prensiplerine uyduğunu sağlıyoruz.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder space-y-1.5">
+              <div class="font-semibold text-obsidian">Ekonomik Sürdürülebilirlik</div>
+              <p class="text-xs">Sürdürülebilir tedarikçilerle çalışmayı teşvik ediyor ve yerel ekonomiye katkıda bulunmayı hedefliyoruz. Verimlilik ve maliyet tasarrufu sağlamak için süreçlerimizi sürekli olarak gözden geçiriyoruz.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder space-y-1.5">
+              <div class="font-semibold text-obsidian">Kalite Yönetimi</div>
+              <p class="text-xs">Misafir memnuniyetini en üst düzeyde tutmak için kalite standartlarına sıkı bir şekilde bağlı kalıyoruz. Sürekli iyileştirme prensiplerine dayalı olarak personelimizin sürekli eğitim ve gelişimini taahhüt ediyoruz.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder space-y-1.5">
+              <div class="font-semibold text-obsidian">İnsan Hakları ve Çalışan Hakları</div>
+              <p class="text-xs">İş etiği standartlarına ve insan haklarına tam uyum sağlıyoruz. Adil çalışma koşullarını destekliyor, her türlü ayrımcılığı reddediyoruz.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder space-y-1.5">
+              <div class="font-semibold text-obsidian">Sağlık, Güvenlik ve Risk / Kriz Yönetimi</div>
+              <p class="text-xs">Misafirlerimizin ve çalışanlarımızın sağlık ve güvenliğini en üst düzeyde tutuyor, hijyen standartlarını sürekli gözden geçiriyoruz. Riskleri değerlendiriyor, kriz planlarını hazırlayıp güncelliyor ve acil durum eğitimleri düzenliyoruz.</p>
+            </div>
+          </div>
+          <p class="text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg p-3.5">
+            <strong>Sürdürülebilir Turizm Sorumlusu Atama Yazısı:</strong> Sürdürülebilir Turizm Programı kapsamında firmamızdaki uygulamaları yönetim adına koordine etmek, yürütmek ve rapor etmek üzere bir personelimiz Sürdürülebilir Turizm Sorumlusu olarak atanmıştır.
+          </p>
+        `
+      },
+      {
+        id: "sys-kapsam",
+        kisaAd: "Kapsam & PUKÖ",
+        baslik: "2. Kapsam ve 3. Sürdürülebilir Yönetim Sistemi (PUKÖ)",
+        html: `
+          <p><strong>Kapsam:</strong> Bu belge, otelimizin tüm yönetim süreçlerini kapsayacak şekilde uyarlanabilen ve geliştirilebilen bir Sürdürülebilirlik Yönetim Sistemi (SYS)'nin temel çerçevesini oluşturmakta, kuruluşumuzun politikalarını ve uygulamalarını ortaya koymaktadır. Belge; otelin tüm paydaşları, misafirleri ve personeline yönelik hazırlanmıştır.</p>
+          <p><strong>Sürdürülebilir Yönetim Sistemi:</strong> Tesisimiz doğa ile uyum içinde bir konaklama deneyimi sunmayı amaçlayarak çevre dostu malzemelerle enerji tasarrufu sağlar, atık yönetimi ve geri dönüşüm projelerine öncelik verir ve yerel üreticilerden temin edilen organik ürünlerle hizmet sunar. Otelimiz, <strong>Türkiye Sürdürülebilir Turizm Programı'nın üçüncü aşama yükümlülüklerini</strong> yerine getireceğini ve sistemin sürekli iyileştirilmesini taahhüt eder.</p>
+          <div class="p-4 rounded-xl bg-linen border border-sandBorder space-y-2">
+            <div class="text-xs font-semibold uppercase tracking-wider text-bronzeDark">Sürdürülebilirlik Ekip Yapısı</div>
+            <div class="flex flex-wrap gap-2 text-xs font-medium text-obsidian">
+              <span class="px-3 py-1.5 rounded-lg bg-obsidian text-white">Ekip Lideri</span>
+              <span class="px-3 py-1.5 rounded-lg bg-white border border-sandBorder">Çevre Temsilcisi</span>
+              <span class="px-3 py-1.5 rounded-lg bg-white border border-sandBorder">Enerji Yönetimi Temsilcisi</span>
+              <span class="px-3 py-1.5 rounded-lg bg-white border border-sandBorder">Atık Temsilcisi</span>
+              <span class="px-3 py-1.5 rounded-lg bg-white border border-sandBorder">Çalışan Temsilcisi</span>
+            </div>
+            <p class="text-xs pt-1">Sistemimizin temeli çevre, doğal afetler, toplum, kültür, ekonomi, kalite, insan hakları, sağlık ve güvenlik başlıklarındaki risk analizine ve kriz yönetim politikasına dayanmaktadır.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-xl bg-white border border-sandBorder">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-700">1. Planla</div>
+              <p class="text-xs mt-1">Çevre, toplum, kültür, ekonomi ve yönetim sistemi hedefleri ve eylem yol haritası belirlenir.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-sandBorder">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">2. Uygula</div>
+              <p class="text-xs mt-1">Temel politika ve uygulamalar ilgili personel tarafından belirli aralıklarla izlenir, ölçülür ve kaydedilir.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-sandBorder">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-700">3. Kontrol Et</div>
+              <p class="text-xs mt-1">Hem personel hem de misafirlerden gelen geri bildirimler izlenir, kaydedilir ve değerlendirilir.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white border border-sandBorder">
+              <div class="text-xs font-bold uppercase tracking-wider text-rose-700">4. Önlem Al</div>
+              <p class="text-xs mt-1">Belirlenen sorunları düzeltmek için harekete geçilir; düzeltici önlemler kayıt altına alınarak arşivlenir.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "sys-yasal",
+        kisaAd: "Yasal, Paydaş & Personel",
+        baslik: "4. Yasal Uyum, 5. Paydaşlar ve İletişim, Personel Hayatı",
+        html: `
+          <p><strong>Yasal Uyum:</strong> Otelimiz yürürlükteki yasa, mevzuat ve uluslararası sözleşmelere uymayı taahhüt eder; İşyeri Açma ve Çalışma Ruhsatı, personel sigorta bildirgesi, vergi levhası, acil durum eylem planı, personel eğitim sertifikaları, kanalizasyon bağlantı belgesi ve haşere ile mücadele belgeleri başta olmak üzere tüm yasal kayıtları güncel tutarak <em>Yasal Uyum Tablosu</em> ile takip eder.</p>
+          <p><strong>Paydaşlar, İletişim ve Şeffaflık:</strong> Otelimiz tanıtımlarında daima gerçek görsel materyal ve doğru bilgi kullanır; sürdürülebilirlik performansını internet sitemiz üzerinden şeffaf şekilde paylaşır. Misafirler için anket ve sosyal medya takibi, çalışanlar ve tüm paydaşlar için e-posta ve mesajlaşma kanalları aracılığıyla etkin geri bildirim mekanizması işletilir; olumsuz bildirimler kayıt altına alınıp düzeltici önlemler uygulanır.</p>
+          <p><strong>Personel Hayatı:</strong> Çalışanlarımıza oryantasyon, İSG, hijyen ve sanitasyon, su/enerji tasarrufu, kimyasal kullanımı, yangından korunma, ilk yardım ve sürdürülebilirlik konularında yıllık eğitim planları uygulanır ve tüm eğitim materyalleri ücretsiz erişime açıktır. Otelimiz; <strong>4857 sayılı İş Kanunu</strong> (en az asgari ücret), <strong>5510 sayılı Sosyal Sigortalar ve Genel Sağlık Sigortası Kanunu</strong> ve <strong>6331 sayılı İş Sağlığı ve Güvenliği Kanunu</strong>'na tam uyumu taahhüt eder. Genç ve kadın istihdamı ile yerel istihdamın artırılması önceliğimizdir; cinsiyet ayrımcılığına kesinlikle izin verilmez.</p>
+        `
+      },
+      {
+        id: "sys-satinalma",
+        kisaAd: "Erişilebilirlik & Satın Alma",
+        baslik: "6. Erişilebilirlik ve 7. Satın Alma Politikası",
+        html: `
+          <p><strong>6. Erişilebilirlik:</strong> Otelimiz ilgili yasal düzenlemelere tam uyum sağlamayı ve sürekli iyileştirmeyi taahhüt etmektedir. Tesisimiz 29 odalı olup mevzuat zorunluluğu bulunmamasına rağmen <strong>1 adet engelli odası (No: 201)</strong> bulundurmaktadır. Engelli misafirlerimiz; engelli dostu asansörlerimiz, yerden erişimli giriş katımız ve özel hazırlanan odamızda konforla konaklayabilirler.</p>
+          <p><strong>7. Satın Alma Politikası:</strong> Satın alma süreçlerimiz yerel, çevreye duyarlı, adil ticarete dayalı ve verimli satın alma ilkelerine göre yürütülür:</p>
+          <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+            <li><strong>Yerel & Adil Ticaret:</strong> Kaliteli ve makul fiyatlı olması kaydıyla bölge halkından yerel tedarikçilere, ithal ürünlerde ise adil ticaret tedarikçilerine öncelik verilir ve yerel alım oranları ölçülür.</li>
+            <li><strong>Çevreye Duyarlı Ürünler:</strong> ISO 14001, ISO 50001, ISO 14064, ISO 20400 belgeli tedarikçiler ile FSC, MSC, AB-EcoLabel gibi çevre etiketli ürünler tercih edilir. Tehdit altındaki veya satılması yasak türler kesinlikle satın alınmaz.</li>
+            <li><strong>Verimli Satın Alma:</strong> Yeniden kullanılabilir, iade edilebilir ve geri dönüştürülmüş mallar ile toplu/dökme alımlar tercih edilerek nakliye kaynaklı sera gazı emisyonu azaltılır; tek kullanımlık ürün ve gereksiz plastik ambalajlardan kaçınılır.</li>
+          </ul>
+        `
+      },
+      {
+        id: "sys-cevre",
+        kisaAd: "Çevre, Enerji, Su & Karbon",
+        baslik: "8. Çevre, 9. Enerji, 10. Su, 11. Atık ve 12. Hedefler & Karbon Yönetimi",
+        html: `
+          <div class="space-y-4">
+            <div>
+              <h5 class="font-semibold text-obsidian">8. Çevre ve Doğa Koruma</h5>
+              <p class="mt-1">Kaynaklarımızı en verimli şekilde koruyarak çevre kirliliğini kaynağında önlemek, atıkları azaltmak, ayrıştırmak ve geri dönüşüm sağlamak temel hedefimizdir. Acil çevre risklerine (yangın, sel, deprem, sızıntı) hazırlıklı olunur, kimyasal kullanımı eğitimle kontrol altında tutulur ve karbon telafisi amacıyla TEMA ile çevre koruma örgütlerine ağaç bağışında bulunulur.</p>
+            </div>
+            <div>
+              <h5 class="font-semibold text-obsidian">9. Enerji Yönetimi & Gerçekleşen Uygulamalar</h5>
+              <p class="mt-1">Enerji tüketimi türlerine ve birimlere göre düzenli ölçülüp izlenir; ısı yalıtımı, düşük tüketimli cihazlar ve LED aydınlatma kullanılır.</p>
+              <ul class="list-disc pl-5 mt-2 space-y-1 text-xs sm:text-sm">
+                <li>Tedarik, satın alma ve ofis süreçlerinde dijital kayıt sistemine, muhasebede e-fatura uygulamasına geçilmiştir.</li>
+                <li>Tüm oda ve alanlardaki muslukların su debi ayarı <strong>1 litre kabı 12 saniyede</strong> dolduracak şekilde optimize edilmiştir.</li>
+                <li>Tüm klima sistemi sıcaklık aralıkları <strong>18–30 °C</strong> bandında sınırlandırılmıştır.</li>
+                <li>Ambalaj atıkları ayrı toplanarak yerel idareye kontrollü biçimde teslim edilmekte, EcoLabel ürünler ve yakın yerel tedarikçiler önceliklendirilmektedir.</li>
+              </ul>
+            </div>
+            <div>
+              <h5 class="font-semibold text-obsidian">10. Su Yönetimi ve Atık Su</h5>
+              <p class="mt-1">Bölgesel su riski <em>World Resources Institute (Water Risk Atlas)</em> verileriyle değerlendirilmiş ve su yönetimi planı oluşturulmuştur. Geceleme başına su tüketimi ölçülür; su tasarruflu ekipmanlar ve misafir isteğine bağlı havlu/çarşaf değişimi uygulanır. Atık sular yerel yönetmeliklere uygun bertaraf edilir.</p>
+            </div>
+            <div>
+              <h5 class="font-semibold text-obsidian">11. Gıda Atığı ve Katı Atık</h5>
+              <p class="mt-1"><em>Sıfır Atık Yönetmeliği</em> kapsamında gıda, geri dönüşebilir (kağıt, cam, plastik, metal, elektronik, tekstil), tehlikeli ve organik atıklar kaynağında ayrıştırılır; geceleme başına atık miktarı raporlanır ve gıda israfını önleyici tedbirler uygulanır.</p>
+            </div>
+            <div>
+              <h5 class="font-semibold text-obsidian">12. Planlanan Hedefler ve Karbon Ayak İzi Yönetimi</h5>
+              <ul class="list-disc pl-5 mt-1.5 space-y-1 text-xs sm:text-sm">
+                <li>Atık miktarının her yıl <strong>%1 azaltılması</strong> ve TEMA/çevre örgütlerine yapılan bağışların her yıl <strong>%1 artırılması</strong>.</li>
+                <li>Misafir odalarının en az <strong>%50'sinde</strong> tek kullanımlık buklet malzemelerinin kademeli azaltılması.</li>
+                <li>Elektrikli ve düşük emisyonlu araç kullanan tedarikçilerin teşvik edilmesi, daha az karbon üreten enerji kaynaklarının seçilmesi ve sokak hayvanlarına yönelik projeler geliştirilmesi.</li>
+                <li>İhtiyaç kadar gıda alımı, toplu satın alma, elektronik cihazların kullanım ömrü sonuna kadar değerlendirilmesi ve gereksiz aydınlatmaların kapatılmasıyla birincil ve ikincil sera gazı salınımının azaltılması.</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "sys-politikalar",
+        kisaAd: "Kurumsal Politikalar",
+        baslik: "13. Sürdürülebilir Yönetim Sistemi Politikaları",
+        html: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder">
+              <h5 class="font-semibold text-obsidian">Kalite Politikası</h5>
+              <p class="text-xs sm:text-sm mt-1">Tecrübeli ve güler yüzlü personelimizle misafirlerimize ev konforunda, huzurlu ve üstün kaliteli konaklama sunuyoruz. Hizmetlerimizi sürekli ölçüp iyileştiriyor; iş güvenliği, gıda güvenliği, çevre bilinci, sürekli eğitim, açık/şeffaf yönetim ve dürüstlük ilkeleriyle hareket ediyoruz.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder">
+              <h5 class="font-semibold text-obsidian">Kültürel Sürdürülebilirlik Politikası & Kars'ın Tarihi Mirası</h5>
+              <p class="text-xs sm:text-sm mt-1">Yerel halkın fikri mülkiyet haklarına saygı gösteriyor; geleneksel ve çağdaş yerel kültür unsurlarını mutfağımızda ve dekorasyonumuzda yaşatıyoruz. Tarihi ve arkeolojik eserlerin alım-satımını yapmıyor, aracılık etmiyor ve sergilemiyoruz. Yöresel Kars gastronomisini destekliyor; UNESCO Dünya Mirası <strong>Ani Ören Yeri</strong>, <strong>Kars Kalesi</strong>, <strong>Kümbet Camii</strong>, <strong>Fethiye Camii</strong>, <strong>Taş Köprü & Mazlumağa Hamamı</strong>, <strong>Baltık Mimari Kent Dokusu</strong>, <strong>Kanlı Tabya (Kafkas Cephesi Harp Tarihi Müzesi)</strong>, <strong>Kars Müzesi</strong>, <strong>Sarıkamış Katerina Av Köşkü</strong> ve <strong>Boğatepe Köyü Peynir Müzesi</strong> gibi kültürel miraslarımızı misafirlerimize tanıtıyoruz.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder">
+              <h5 class="font-semibold text-obsidian">Çevre Koruma, Atık Yönetimi ve Enerji Verimliliği Politikası</h5>
+              <p class="text-xs sm:text-sm mt-1">Atıkları tehlike sınıflarına göre ayırıp lisanslı firmalara yasal süre içinde teslim ediyor, kimyasalları yalnızca gerektiği kadar kullanıyor, enerji verimli ekipman tercih ediyor ve tüm paydaşlarımızla enerji/doğal kaynak tasarrufu bilincini paylaşıyoruz.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder">
+              <h5 class="font-semibold text-obsidian">Çocuk Hakları, Sömürü ve Taciz Politikası</h5>
+              <p class="text-xs sm:text-sm mt-1">Çocukları her türlü fiziksel, psikolojik ve ticari sömürüye karşı korumak önceliğimizdir. Kurumumuzda ve iş ortaklarımızda çocuk işçi çalıştırılmasına kesinlikle izin verilmez; çalışanlara çocuk istismarını önleme eğitimleri verilir ve şüpheli durumlarda derhal yönetim ile resmi makamlara bildirim yapılır.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder">
+              <h5 class="font-semibold text-obsidian">İnsan Kaynakları, Terfi Talimatı ve Yerel Topluluk İletişimi</h5>
+              <p class="text-xs sm:text-sm mt-1">Adil ücretlendirme, şeffaf çalışma koşulları, eşit eğitim ve kariyer fırsatları ile yerel istihdam önceliği uygulanır. Terfiler dil, din, ırk, yaş, cinsiyet veya politik görüş ayrımı yapılmaksızın liyakat esaslı yazılı/sözlü değerlendirme ile (en az 1 yıl kıdem ve disiplin temizliği şartıyla) yapılır. Yerel halkın görüş ve şikayetlerini hızla çözmek üzere <strong>Yerel Topluluk İletişim Sorumlusu</strong> atanmıştır.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder">
+              <h5 class="font-semibold text-obsidian">İş Sağlığı ve Güvenliği, Kadın Hakları ve Sosyal Sorumluluk</h5>
+              <p class="text-xs sm:text-sm mt-1">"Sıfır İş Kazası" hedefiyle 65 yaş üstü, engelli, azınlık, kronik rahatsızlığı bulunan, kadın çalışanlar ve stajyerlerden oluşan riskli gruplar özel olarak gözetilir. Kadınların iş gücüne ve yönetime katılımı desteklenir; <em>"eşit işe eşit ücret"</em>, iş-aile dengesi ve taciz/ayrımcılığa sıfır tolerans ilkeleri eksiksiz uygulanır.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-linen border border-sandBorder">
+              <h5 class="font-semibold text-obsidian">Avcılık ve Yaban Hayatı Etkileşim Politikası</h5>
+              <p class="text-xs sm:text-sm mt-1">Otel çevresinde avcılık yapmak, yaban hayvanlarına veya yuvalarına zarar vermek yasaktır. Yaban hayvanları beslenmemeli, dokunulmamalı ve yaklaşılmamalıdır. Avlanması yasak türlerin ticareti veya hediyelik eşya satışı kesinlikle yapılmaz.</p>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "sys-kurallar",
+        kisaAd: "Ziyaretçi Kuralları & Çevre",
+        baslik: "Tarihi/Dini Yerler, Korunan Alanlar, Orman Yangınları ve Çevreye Etkiler",
+        html: `
+          <div class="space-y-4">
+            <div class="p-4 rounded-xl bg-parchment/70 border border-sandBorder">
+              <h5 class="font-semibold text-obsidian">Karbon Ayak İzinizi Azaltmak ve Toplumsal Nezaket İçin Öneriler</h5>
+              <p class="text-xs sm:text-sm mt-1">Kısa mesafelerde yürüyün veya bisiklete binin, ihtiyacınız kadar yiyecek tüketin, gereksiz su/ışık ve kimyasal tüketiminden kaçının, atıkları geri dönüşüm kutularına bırakın. Cami ve mescitlerde temiz/uygun kıyafet ve sessizliğe; kültürel alanlarda eserlere zarar vermemeye; toplu taşımada yaşlı, çocuklu, engelli ve hamilelere öncelik vermeye özen gösterin.</p>
+            </div>
+
+            <div>
+              <h5 class="font-semibold text-obsidian">Tarihi ve Dini Yerleri Ziyaret Ederken Dikkat Edilmesi Gereken 8 Kural</h5>
+              <ol class="list-decimal pl-5 mt-1.5 space-y-1 text-xs sm:text-sm">
+                <li><strong>Tarihi yerlerden hiçbir obje, taş veya toprak almayın.</strong></li>
+                <li><strong>Tarihi alanların çevresini kirletmeyin</strong> (cam ve kağıt atıklar yangın riski oluşturur).</li>
+                <li><strong>Tarihi yerlerde kesinlikle ateş yakmayın.</strong></li>
+                <li><strong>Fotoğraf çekimi için dahi tarihi eserlerin üzerine tırmanmayın.</strong></li>
+                <li><strong>Açıkta sergilenen tarihi eserlere dokunmayın.</strong></li>
+                <li><strong>Tarihi bina ve eserlere yazı yazmayın, resim çizmeyin.</strong></li>
+                <li><strong>Dar ve kalabalık tarihi alanlarda sırt çantanızın eserlere sürtünmemesine dikkat edin.</strong></li>
+                <li><strong>Dini ve kültürel hassasiyetlere uygun kıyafet ve saygılı davranış sergileyin.</strong></li>
+              </ol>
+            </div>
+
+            <div>
+              <h5 class="font-semibold text-obsidian">Korunan Alanlar, Sulak Alanlar ve Orman Yangını Önlemleri</h5>
+              <p class="text-xs sm:text-sm mt-1">Doğa Koruma ve Milli Parklar Genel Müdürlüğü 2007/1 Genelgesi ile 2872, 6831, 1380 ve 2873 sayılı kanunlar uyarınca; korunan alanlarda nadir/endemik bitkilere ve yaban hayatına zarar vermek, belirlenen güzergah dışına çıkmak, ateş yakmak, çöp bırakmak ve sulak alanlara yabancı tür salmak yasaktır. Orman yangınlarını önlemek için ormanlara cam/kırık cam ve sönmemiş sigara izmariti bırakılmamalı, mangal külleri tamamen söndürülmeden dökülmemelidir.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl bg-linen border border-sandBorder">
+                <div class="font-semibold text-xs text-obsidian">Parfümlerin Etkileri</div>
+                <p class="text-xs mt-1">Sentetik kimyasallar kapalı alanlarda solunum ve alerji riskini artırabilir, çevreye zarar verebilir; ölçülü kullanım önerilir.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-linen border border-sandBorder">
+                <div class="font-semibold text-xs text-obsidian">DEET İçeren Sinek Kovucular</div>
+                <p class="text-xs mt-1">DEET kimyasalı özellikle çocuklarda alerjik ve nörolojik riskler taşıyabilir; doğal ve güvenli alternatifler tercih edilmelidir.</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-linen border border-sandBorder">
+                <div class="font-semibold text-xs text-obsidian">Güneş Kremleri & Su Ekosistemi</div>
+                <p class="text-xs mt-1">Oksibenzon, Octinoxate ve Paraben içeren güneş kremleri deniz ve su yaşamına zarar verebildiğinden çevre dostu ürünler önerilir.</p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: "sys-biyocesitlilik",
+        kisaAd: "Biyoçeşitlilik & Ulaşım",
+        baslik: "Kars'ta Biyoçeşitlilik, Sürdürülebilir Ulaşım ve Bisiklet Rotaları",
+        html: `
+          <div class="space-y-4">
+            <div>
+              <h5 class="font-semibold text-obsidian">Kars'ta Biyoçeşitlilik, Flora ve Fauna</h5>
+              <p class="text-xs sm:text-sm mt-1">Sarıkamış-Allahuekber Dağları Millî Parkı, Aras Vadisi ve 2009 yılında <strong>Ramsar Listesi</strong>'ne alınan Kuyucuk Gölü ilin başlıca doğal yaşam alanlarıdır. 2024 Kars İli Çevre Durum Raporu'na göre ilde <strong>1.729 damarlı bitki taksonu (100'ü endemik)</strong>, <strong>31 memeli</strong> ve <strong>325 kuş türü</strong> kaydedilmiştir.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5 text-xs">
+                <div class="p-3.5 rounded-xl bg-linen border border-sandBorder">
+                  <div class="font-semibold text-obsidian mb-1">Öne Çıkan Kars Florası</div>
+                  <p>Sarıçam (<em>Pinus sylvestris</em>), Titrek kavak (<em>Populus tremula</em>), yerel endemik <em>Nonea karsensis</em>, Kafkas süseni (<em>Iris caucasica</em>), Kafkas geveni (<em>Astragalus caucasicus</em>) ve <em>Allium karsianum</em>.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-linen border border-sandBorder">
+                  <div class="font-semibold text-obsidian mb-1">Öne Çıkan Kars Faunası</div>
+                  <p>Bozayı, Kurt, Vaşak; Kuyucuk ve Çalı göllerinde Angıt, Dikkuyruk, Karaboyunlu batağan, Sakarmeke ve Çıldır Gölü'nde Sazan (<em>Cyprinus carpio</em>). Doğal alanlarda işaretli parkurlar takip edilmeli, yuvalama alanlarına yaklaşılmamalıdır.</p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h5 class="font-semibold text-obsidian">Kars'a Sürdürülebilir Ulaşım</h5>
+              <ul class="list-disc pl-5 mt-1.5 space-y-1 text-xs sm:text-sm">
+                <li><strong>Hava Yolu:</strong> Kars Harakani Havalimanı (KSY) merkeze yaklaşık 6 km mesafededir (İstanbul direkt uçuş ~2 sa 10 dk; Ankara bağlantılı seferler).</li>
+                <li><strong>Demir Yolu (Önerilen):</strong> Ankara–Kars hattındaki <em>Doğu Ekspresi</em> (~25 saat) ve <em>Turistik Doğu Ekspresi</em> ile düşük emisyonlu seyahat imkanı.</li>
+                <li><strong>Otobüs & Özel Araç:</strong> Kars Şehirlerarası Otobüs Terminali merkeze 3 km mesafededir; kent merkezindeki tarihi duraklara yürüyerek ulaşılabilir.</li>
+              </ul>
+            </div>
+
+            <div>
+              <h5 class="font-semibold text-obsidian">Kars Bisiklet Turu Rotaları (Serhat Kalkınma Ajansı Rehberi)</h5>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2 text-xs">
+                <div class="p-3 rounded-lg bg-white border border-sandBorder"><strong>1. Kars Merkez – Çamçavuş:</strong> 14 km (Tek yön · Kolay) — Kümbet Camii, Taş Köprü ve Kars Çayı hattı.</div>
+                <div class="p-3 rounded-lg bg-white border border-sandBorder"><strong>2. Sarıkamış – Karanlıkdere – Katerina Köşkü:</strong> 18 km (Gidiş-Dönüş · Orta) — Orman yolları parkuru.</div>
+                <div class="p-3 rounded-lg bg-white border border-sandBorder"><strong>3. Sarıkamış – Bayraktepe – Küp Kilise – Katerina:</strong> 25 km (Gidiş-Dönüş · Zor).</div>
+                <div class="p-3 rounded-lg bg-white border border-sandBorder"><strong>4. Sarıkamış – Asboğa Gölü – Çatak – Kızılçubuk:</strong> 31 km (Gidiş-Dönüş · Zor).</div>
+                <div class="p-3 rounded-lg bg-white border border-sandBorder"><strong>5. Kars – Aygır Gölü – Boğatepe Köyü:</strong> 37 km (Tek yön · Zor).</div>
+                <div class="p-3 rounded-lg bg-white border border-sandBorder"><strong>6. Boğatepe – Aygır Gölü – Kuyucuk – Ani Ören Yeri:</strong> 55 km (Tek yön · Zor · Asfalt).</div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-obsidian text-linen text-center text-xs uppercase tracking-[0.18em] font-semibold">
+              Sürdürülebilirlik Konusunda Hedeflerimize Ulaşmak İçin Destek Veren Tüm Çalışanlarımız ve Paydaşlarımıza Teşekkür Ederiz.
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    function renderSustainabilityModalContent() {
+      const navEl = document.getElementById("sustainability-nav");
+      const bodyEl = document.getElementById("sustainability-modal-content");
+      if (!navEl || !bodyEl) return;
+
+      navEl.innerHTML = SUSTAINABILITY_SECTIONS.map((sec, idx) => `
+        <button type="button" data-sys-nav="${sec.id}" onclick="scrollToSustainabilitySection('${sec.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${idx === 0 ? "bg-obsidian text-white" : "bg-white text-obsidian border border-sandBorder hover:border-bronze"}">
+          ${escapeHtml(sec.kisaAd)}
+        </button>
+      `).join("");
+
+      bodyEl.innerHTML = SUSTAINABILITY_SECTIONS.map((sec) => `
+        <section id="${sec.id}" class="scroll-mt-4 pb-6 border-b border-sandBorder last:border-b-0 space-y-3">
+          <h4 class="font-editorial text-2xl sm:text-3xl font-semibold text-obsidian">${escapeHtml(sec.baslik)}</h4>
+          ${sec.html}
+        </section>
+      `).join("");
+    }
+
+    function scrollToSustainabilitySection(sectionId) {
+      const target = document.getElementById(sectionId);
+      const container = document.getElementById("sustainability-modal-content");
+      if (target && container) {
+        container.scrollTo({ top: target.offsetTop - container.offsetTop - 16, behavior: "smooth" });
+      }
+      document.querySelectorAll("#sustainability-nav button").forEach((btn) => {
+        const active = btn.getAttribute("data-sys-nav") === sectionId;
+        btn.className = `px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${active ? "bg-obsidian text-white" : "bg-white text-obsidian border border-sandBorder hover:border-bronze"}`;
+      });
+    }
+    window.scrollToSustainabilitySection = scrollToSustainabilitySection;
+
+    function openSustainabilityModal() {
+      const modal = document.getElementById("sustainability-modal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      switchSustainabilityMode("pdf");
+      if (window.lucide) lucide.createIcons();
+    }
+    window.openSustainabilityModal = openSustainabilityModal;
+
+    function closeSustainabilityModal() {
+      const modal = document.getElementById("sustainability-modal");
+      if (modal) modal.classList.add("hidden");
+      document.body.style.overflow = "";
+      if (window.location.hash === "#surdurulebilirlik") {
+        try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+      }
+    }
+    window.closeSustainabilityModal = closeSustainabilityModal;
+
+    function printSustainabilityDoc() {
+      if (sysActiveMode === "pdf" && sysPdfLoadedUrl) {
+        window.open(sysPdfLoadedUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+      renderSustainabilityModalContent();
+      const content = document.getElementById("sustainability-modal-content");
+      if (!content) return;
+      const win = window.open("", "_blank", "width=960,height=800");
+      if (!win) {
+        showToast("Yazdırma penceresi tarayıcı tarafından engellendi.", "error");
+        return;
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="tr">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Kars Cumhuriyet Oteli — Sürdürülebilirlik Yönetim Sistemi (SYS 001)</title>
+          <style>
+            body { font-family: Georgia, serif; color: #141619; line-height: 1.6; max-width: 820px; margin: 32px auto; padding: 0 24px; }
+            h1 { font-size: 24px; margin-bottom: 4px; }
+            .meta { font-family: sans-serif; font-size: 12px; color: #5E5A54; margin-bottom: 24px; border-bottom: 1px solid #DFD6C7; padding-bottom: 12px; }
+            h4 { font-size: 19px; margin-top: 24px; border-bottom: 1px solid #EFE9DF; padding-bottom: 4px; }
+            h5 { font-size: 15px; margin-top: 14px; margin-bottom: 4px; }
+            p, li { font-family: sans-serif; font-size: 12.5px; }
+            blockquote { border-left: 3px solid #B8935A; padding-left: 14px; font-style: italic; margin: 12px 0; }
+          </style>
+        </head>
+        <body>
+          <h1>Kars Cumhuriyet Oteli — Sürdürülebilirlik Yönetim Sistemi</h1>
+          <div class="meta">Doküman No: SYS 001 · Yayın Tarihi: 17.03.2026 · Revizyon No: 00</div>
+          ${content.innerHTML}
+        </body>
+        </html>
+      `);
+      win.document.close();
+      win.focus();
+      setTimeout(() => win.print(), 250);
+    }
+    window.printSustainabilityDoc = printSustainabilityDoc;
+
     // ================= SEO & ANALYTICS GÜNCELLEME =================
 
     function applySeoMetadata() {
@@ -2684,6 +3497,11 @@
             <div>
               <label class="block text-xs font-semibold text-stoneText mb-1">Veri Sorumlusu Ticari Unvanı</label>
               <input type="text" value="${escapeHtml(k.unvan || "")}" oninput="SITE_DATA.kvkk.unvan=this.value;" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stoneText mb-1">Sürdürülebilirlik PDF Dosya Adı / Bağlantısı</label>
+              <input type="text" placeholder="surdurulebilirlik.pdf" value="${escapeHtml(k.surdurulebilirlikPdfUrl || "surdurulebilirlik.pdf")}" oninput="SITE_DATA.kvkk.surdurulebilirlikPdfUrl=this.value; sysPdfDoc=null; sysPdfLoadedUrl='';" class="w-full px-3 py-2 rounded-lg border border-sandBorder text-xs font-mono" />
+              <p class="text-[11px] text-stoneText mt-1">PDF dosyasını GitHub ana dizinine <strong>surdurulebilirlik.pdf</strong> adıyla yüklediğinizde tüm resimleriyle birebir formatta açılır.</p>
             </div>
             <div>
               <label class="block text-xs font-semibold text-stoneText mb-1">Çerez Banner Açıklaması (Boşsa varsayılan kullanılır)</label>
@@ -3286,10 +4104,11 @@
       await loadExternalData();
       renderAll();
       initCookieBanner();
-
-      // #yonetim ile açıldıysa giriş penceresini aç
+      // #yonetim veya #surdurulebilirlik ile açıldıysa ilgili pencereyi aç
       if (window.location.hash === "#yonetim") {
         openLoginModal();
+      } else if (window.location.hash === "#surdurulebilirlik") {
+        openSustainabilityModal();
       }
     }
 
@@ -3303,6 +4122,7 @@
         closeRoomModal();
         closeLightbox();
         closeLegalModal();
+        closeSustainabilityModal();
         closeLoginModal();
         closeResizerModal();
       } else if (!document.getElementById("lightbox-modal")?.classList.contains("hidden")) {
@@ -3313,6 +4133,7 @@
 
     window.addEventListener("hashchange", () => {
       if (window.location.hash === "#yonetim") openLoginModal();
+      if (window.location.hash === "#surdurulebilirlik") openSustainabilityModal();
     });
 
     if (document.readyState === "loading") {
