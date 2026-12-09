@@ -164,7 +164,10 @@
       background-color: #1E2126;
     }
     .hero-slide {
-      transition: opacity 900ms cubic-bezier(0.4, 0, 0.2, 1), transform 7000ms ease-out;
+      transition: opacity 800ms ease-in-out;
+    }
+    #sys-pdf-stage {
+      overflow-anchor: none;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -178,9 +181,9 @@
 <body class="bg-linen text-obsidian antialiased selection:bg-bronze/25 selection:text-obsidian overflow-x-hidden">
 
   <!-- Üst Bilgi Şeridi & Sabit Navigasyon -->
-  <header id="site-header" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-obsidian/90 backdrop-blur-md border-b border-white/10">
+  <header id="site-header" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-obsidian/95 border-b border-white/10">
     <!-- İnce Üst Şerit -->
-    <div class="border-b border-white/10 bg-obsidian/95 text-[11px] tracking-[0.14em] uppercase text-linen/75">
+    <div class="border-b border-white/10 bg-obsidian text-[11px] tracking-[0.14em] uppercase text-linen/75">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4">
         <div class="flex items-center gap-4 truncate">
           <span class="inline-flex items-center gap-1.5 truncate">
@@ -188,7 +191,7 @@
             <span id="topbar-address" class="truncate">Kazımpaşa Cad. No:127 · Kars Merkez</span>
           </span>
           <span class="hidden sm:inline-flex items-center gap-1.5 text-emerald-400/90">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span>7/24 Resepsiyon Açık</span>
           </span>
         </div>
@@ -666,7 +669,7 @@
   <!-- ================= MODALLAR ================= -->
 
   <!-- 1. ODA DETAY MODALI -->
-  <div id="room-modal" onclick="if(event.target===this) closeRoomModal()" class="hidden fixed inset-0 z-50 bg-obsidian/85 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+  <div id="room-modal" onclick="if(event.target===this) closeRoomModal()" class="hidden fixed inset-0 z-50 bg-obsidian/90 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl border border-sandBorder my-auto">
       <div class="flex items-center justify-between px-6 py-4 bg-obsidian text-white border-b border-white/10">
         <span class="text-xs uppercase tracking-[0.2em] text-bronzeLight font-semibold">Oda Detayları</span>
@@ -679,7 +682,7 @@
   </div>
 
   <!-- 2. TANITIM FİLMİ MODALI (Belirgin Kapatma Çubuğu) -->
-  <div id="video-modal" onclick="if(event.target===this) closeVideoModal()" class="hidden fixed inset-0 z-50 bg-obsidian/90 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="video-modal" onclick="if(event.target===this) closeVideoModal()" class="hidden fixed inset-0 z-50 bg-obsidian/92 flex items-center justify-center p-4">
     <div id="video-modal-card" class="w-full max-w-4xl bg-charcoal rounded-2xl overflow-hidden border border-white/15 shadow-2xl transition-all">
       <div class="flex items-center justify-between px-5 py-3.5 bg-obsidian border-b border-white/10">
         <div class="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-bronzeLight font-semibold">
@@ -714,7 +717,7 @@
   </div>
 
   <!-- 3. GALERİ LIGHTBOX MODALI -->
-  <div id="lightbox-modal" onclick="if(event.target===this) closeLightbox()" class="hidden fixed inset-0 z-50 bg-obsidian/95 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="lightbox-modal" onclick="if(event.target===this) closeLightbox()" class="hidden fixed inset-0 z-50 bg-obsidian/95 flex items-center justify-center p-4">
     <button type="button" onclick="closeLightbox()" aria-label="Kapat" class="absolute top-5 right-5 p-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors">
       <i data-lucide="x" class="w-6 h-6"></i>
     </button>
@@ -731,7 +734,7 @@
   </div>
 
   <!-- 4. KVKK & ÇEREZ POLİTİKASI MODALI -->
-  <div id="legal-modal" onclick="if(event.target===this) closeLegalModal()" class="hidden fixed inset-0 z-50 bg-obsidian/85 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="legal-modal" onclick="if(event.target===this) closeLegalModal()" class="hidden fixed inset-0 z-50 bg-obsidian/90 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-sandBorder flex flex-col max-h-[86vh]">
       <div class="flex items-center justify-between px-6 py-4 bg-obsidian text-white">
         <div class="flex items-center gap-2">
@@ -755,7 +758,7 @@
   </div>
 
   <!-- 4B. SÜRDÜRÜLEBİLİRLİK YÖNETİM SİSTEMİ & POLİTİKAMIZ MODALI -->
-  <div id="sustainability-modal" onclick="if(event.target===this) closeSustainabilityModal()" class="hidden fixed inset-0 z-50 bg-obsidian/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+  <div id="sustainability-modal" onclick="if(event.target===this) closeSustainabilityModal()" class="hidden fixed inset-0 z-50 bg-obsidian/92 flex items-center justify-center p-2 sm:p-5">
     <div class="bg-white rounded-2xl max-w-6xl w-full overflow-hidden shadow-2xl border border-sandBorder flex flex-col h-[92vh]">
       <!-- Üst Başlık ve Doküman Künyesi -->
       <div class="px-4 sm:px-6 py-3.5 bg-obsidian text-white flex flex-wrap items-center justify-between gap-3 shrink-0 border-b border-white/10">
@@ -863,7 +866,7 @@
         </div>
 
         <!-- PDF Sayfalarının Yüksek Çözünürlüklü Akış Alanı -->
-        <div id="sys-pdf-stage" class="flex-1 overflow-y-auto p-3 sm:p-6 space-y-5 flex flex-col items-center"></div>
+        <div id="sys-pdf-stage" class="flex-1 overflow-y-scroll p-3 sm:p-6 space-y-5 block"></div>
       </div>
 
       <!-- Hızlı Web Özeti Bölümü -->
@@ -875,7 +878,7 @@
   </div>
 
   <!-- 5. ÇEREZ BİLDİRİMİ BANNER'I -->
-  <div id="cookie-banner" class="hidden fixed bottom-4 inset-x-4 z-40 max-w-5xl mx-auto bg-obsidian/95 backdrop-blur-md text-white rounded-2xl border border-bronze/40 shadow-2xl p-5 sm:p-6">
+  <div id="cookie-banner" class="hidden fixed bottom-4 inset-x-4 z-40 max-w-5xl mx-auto bg-obsidian text-white rounded-2xl border border-bronze/40 shadow-2xl p-5 sm:p-6">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
       <div class="space-y-1.5 max-w-2xl">
         <div class="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-bronzeLight font-semibold">
@@ -936,7 +939,7 @@
   </div>
 
   <!-- 6. YÖNETİM PANELİ GİRİŞ MODALI (Tek Yönetici Şifresi) -->
-  <div id="login-modal" onclick="if(event.target===this) closeLoginModal()" class="hidden fixed inset-0 z-50 bg-obsidian/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="login-modal" onclick="if(event.target===this) closeLoginModal()" class="hidden fixed inset-0 z-50 bg-obsidian/90 flex items-center justify-center p-4">
     <div class="bg-linen rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-sandBorder">
       <div class="px-6 py-5 bg-obsidian text-white flex items-center justify-between">
         <div>
@@ -1008,7 +1011,7 @@
   </aside>
 
   <!-- 8. WEB FOTOĞRAF KÜÇÜLTÜCÜ MODALI -->
-  <div id="resizer-modal" onclick="if(event.target===this) closeResizerModal()" class="hidden fixed inset-0 z-[60] bg-obsidian/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="resizer-modal" onclick="if(event.target===this) closeResizerModal()" class="hidden fixed inset-0 z-[60] bg-obsidian/90 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-sandBorder flex flex-col max-h-[85vh]">
       <div class="px-6 py-4 bg-obsidian text-white flex items-center justify-between">
         <div>
@@ -1402,7 +1405,7 @@
       if (currentHeroIndex >= slides.length) currentHeroIndex = 0;
 
       container.innerHTML = slides.map((s, idx) => `
-        <div class="hero-slide absolute inset-0 ${idx === currentHeroIndex ? "opacity-100 scale-100" : "opacity-0 scale-105 pointer-events-none"}" data-slide-idx="${idx}">
+        <div class="hero-slide absolute inset-0 ${idx === currentHeroIndex ? "opacity-100" : "opacity-0 pointer-events-none"}" data-slide-idx="${idx}">
           ${imgTag(s.foto || s.gorsel, s.baslik || "Kars Cumhuriyet Oteli", "w-full h-full object-cover", idx === 0)}
         </div>
       `).join("");
@@ -1413,6 +1416,14 @@
 
       updateHeroCaption();
       restartHeroTimer();
+    }
+
+    function isAnyModalOpen() {
+      const ids = ["sustainability-modal", "video-modal", "room-modal", "lightbox-modal", "legal-modal", "login-modal", "resizer-modal"];
+      return ids.some((id) => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains("hidden");
+      });
     }
 
     function updateHeroCaption() {
@@ -1433,11 +1444,11 @@
       currentHeroIndex = (idx + slides.length) % slides.length;
       document.querySelectorAll("#hero-slides-container .hero-slide").forEach((el, i) => {
         if (i === currentHeroIndex) {
-          el.classList.remove("opacity-0", "scale-105", "pointer-events-none");
-          el.classList.add("opacity-100", "scale-100");
+          el.classList.remove("opacity-0", "pointer-events-none");
+          el.classList.add("opacity-100");
         } else {
-          el.classList.remove("opacity-100", "scale-100");
-          el.classList.add("opacity-0", "scale-105", "pointer-events-none");
+          el.classList.remove("opacity-100");
+          el.classList.add("opacity-0", "pointer-events-none");
         }
       });
       const dots = document.querySelectorAll("#hero-dots button");
@@ -1457,6 +1468,7 @@
     function restartHeroTimer() {
       if (heroTimer) clearInterval(heroTimer);
       heroTimer = setInterval(() => {
+        if (isAnyModalOpen()) return;
         const slides = (SITE_DATA.hero && SITE_DATA.hero.slaytlar) || [];
         if (slides.length > 1) goToHeroSlide(currentHeroIndex + 1);
       }, 6500);
@@ -2367,9 +2379,13 @@
     let sysPdfLoadedUrl = "";
     let sysPdfCurrentPage = 1;
     let sysPdfZoom = 1.0;
-    let sysPdfObserver = null;
+    let sysPdfRenderSession = 0;
     let sysPdfRenderedPages = new Set();
-    let sysPdfRenderingPages = new Set();
+    let sysPdfQueuedPages = [];
+    let sysPdfIsRenderingQueue = false;
+    let sysPdfScrollRaf = null;
+    let sysPdfScrollBound = false;
+    let sysPdfPageDims = { width: 760, height: 1075 };
     let pdfJsLoadPromise = null;
 
     function loadPdfJsLibrary() {
@@ -2415,117 +2431,165 @@
       if (zoomLabel) zoomLabel.textContent = `${Math.round(sysPdfZoom * 100)}%`;
     }
 
-    async function renderSingleSysPdfPage(pageNum) {
-      if (!sysPdfDoc || sysPdfRenderedPages.has(pageNum) || sysPdfRenderingPages.has(pageNum)) return;
-      const pageWrap = document.getElementById(`sys-pdf-page-${pageNum}`);
-      const stage = document.getElementById("sys-pdf-stage");
-      if (!pageWrap || !stage) return;
+    function createSysPdfPlaceholder(pageNum) {
+      const box = document.createElement("div");
+      box.style.width = `${sysPdfPageDims.width}px`;
+      box.style.height = `${sysPdfPageDims.height}px`;
+      box.style.maxWidth = "100%";
+      box.className = "mx-auto rounded-sm bg-white/10 border border-white/10 flex items-center justify-center text-linen/60 text-xs font-mono";
+      box.textContent = `Sayfa ${pageNum} / ${sysPdfDoc ? sysPdfDoc.numPages : 55}`;
+      return box;
+    }
 
-      sysPdfRenderingPages.add(pageNum);
+    // GPU belleği dolmasın ve ekran titremesin diye görünür alandan uzak sayfaların canvas'larını serbest bırak
+    function pruneDistantSysPdfPages(centerPage) {
+      if (!sysPdfDoc) return;
+      const maxDist = 5;
+      Array.from(sysPdfRenderedPages).forEach((pNum) => {
+        if (Math.abs(pNum - centerPage) > maxDist) {
+          const wrap = document.getElementById(`sys-pdf-page-${pNum}`);
+          if (wrap) {
+            const oldCanvas = wrap.querySelector("canvas");
+            if (oldCanvas) {
+              oldCanvas.width = 0;
+              oldCanvas.height = 0;
+            }
+            wrap.replaceChildren(createSysPdfPlaceholder(pNum));
+          }
+          sysPdfRenderedPages.delete(pNum);
+        }
+      });
+    }
+
+    // Sayfaları sırayla (tek tek) offscreen canvas'a çizip titremesiz yerleştir
+    async function processSysPdfRenderQueue(sessionId) {
+      if (sysPdfIsRenderingQueue) return;
+      sysPdfIsRenderingQueue = true;
+
       try {
-        const page = await sysPdfDoc.getPage(pageNum);
-        const baseViewport = page.getViewport({ scale: 1 });
-        const availWidth = Math.max(280, Math.min(stage.clientWidth - 32, 920));
-        const fitScale = availWidth / baseViewport.width;
-        const cssScale = fitScale * sysPdfZoom;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        while (sysPdfQueuedPages.length > 0 && sessionId === sysPdfRenderSession && sysPdfDoc) {
+          const pageNum = sysPdfQueuedPages.shift();
+          if (!pageNum || sysPdfRenderedPages.has(pageNum)) continue;
 
-        const cssViewport = page.getViewport({ scale: cssScale });
-        const renderViewport = page.getViewport({ scale: cssScale * dpr });
+          const pageWrap = document.getElementById(`sys-pdf-page-${pageNum}`);
+          if (!pageWrap) continue;
 
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.floor(renderViewport.width);
-        canvas.height = Math.floor(renderViewport.height);
-        canvas.style.width = `${Math.floor(cssViewport.width)}px`;
-        canvas.style.height = `${Math.floor(cssViewport.height)}px`;
-        canvas.className = "block bg-white rounded-sm shadow-2xl mx-auto";
+          try {
+            const page = await sysPdfDoc.getPage(pageNum);
+            if (sessionId !== sysPdfRenderSession) break;
 
-        const ctx = canvas.getContext("2d", { alpha: false });
-        await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+            const baseVp = page.getViewport({ scale: 1 });
+            const cssScale = sysPdfPageDims.width / baseVp.width;
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
-        // Boyut değiştiyse (zoom yenilendiyse) eski çizimi atla
-        if (!document.body.contains(pageWrap)) return;
+            const cssVp = page.getViewport({ scale: cssScale });
+            const renderVp = page.getViewport({ scale: cssScale * dpr });
 
-        pageWrap.innerHTML = "";
-        pageWrap.style.minHeight = "";
-        pageWrap.appendChild(canvas);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.floor(renderVp.width);
+            canvas.height = Math.floor(renderVp.height);
+            canvas.style.width = `${Math.floor(cssVp.width)}px`;
+            canvas.style.height = `${Math.floor(cssVp.height)}px`;
+            canvas.style.maxWidth = "100%";
+            canvas.className = "block bg-white rounded-sm shadow-xl mx-auto";
 
-        const footer = document.createElement("div");
-        footer.className = "text-[11px] font-mono text-linen/60 text-center mt-1.5";
-        footer.textContent = `Sayfa ${pageNum} / ${sysPdfDoc.numPages}`;
-        pageWrap.appendChild(footer);
+            const ctx = canvas.getContext("2d", { alpha: false });
+            await page.render({ canvasContext: ctx, viewport: renderVp }).promise;
+            if (sessionId !== sysPdfRenderSession || !document.body.contains(pageWrap)) {
+              canvas.width = 0;
+              canvas.height = 0;
+              break;
+            }
 
-        sysPdfRenderedPages.add(pageNum);
-      } catch (e) {
-        // Sayfa çizim hatası olursa sessizce geç
+            const footer = document.createElement("div");
+            footer.className = "text-[11px] font-mono text-linen/60 text-center mt-1.5";
+            footer.textContent = `Sayfa ${pageNum} / ${sysPdfDoc.numPages}`;
+
+            // Sabit yüksekliği koruyarak anlık sıçrama/titreme olmadan değiştir
+            pageWrap.style.minHeight = `${Math.floor(cssVp.height) + 24}px`;
+            pageWrap.replaceChildren(canvas, footer);
+            sysPdfRenderedPages.add(pageNum);
+          } catch (e) {
+            // Tekil sayfa çizim hatası akışı kesmesin
+          }
+        }
       } finally {
-        sysPdfRenderingPages.delete(pageNum);
+        sysPdfIsRenderingQueue = false;
       }
+    }
+
+    function queuePagesAround(centerPage) {
+      if (!sysPdfDoc) return;
+      const total = sysPdfDoc.numPages;
+      const order = [centerPage, centerPage + 1, centerPage - 1, centerPage + 2, centerPage - 2]
+        .filter((p) => p >= 1 && p <= total && !sysPdfRenderedPages.has(p));
+
+      // Kuyruğu güncel görünür sayfalara öncelik vererek yenile
+      sysPdfQueuedPages = [...new Set(order)];
+      pruneDistantSysPdfPages(centerPage);
+      processSysPdfRenderQueue(sysPdfRenderSession);
+    }
+
+    function syncVisibleSysPdfPage() {
+      const stage = document.getElementById("sys-pdf-stage");
+      if (!stage || !sysPdfDoc) return;
+
+      const midY = stage.scrollTop + stage.clientHeight * 0.35;
+      const stepH = sysPdfPageDims.height + 44; // sayfa yüksekliği + boşluk
+      const approxPage = Math.max(1, Math.min(sysPdfDoc.numPages, Math.floor(midY / stepH) + 1));
+
+      if (approxPage !== sysPdfCurrentPage) {
+        sysPdfCurrentPage = approxPage;
+        updateSysPdfToolbar();
+      }
+      queuePagesAround(approxPage);
+    }
+
+    function bindSysPdfScrollListener() {
+      const stage = document.getElementById("sys-pdf-stage");
+      if (!stage || sysPdfScrollBound) return;
+      sysPdfScrollBound = true;
+      stage.addEventListener("scroll", () => {
+        if (sysPdfScrollRaf) return;
+        sysPdfScrollRaf = requestAnimationFrame(() => {
+          sysPdfScrollRaf = null;
+          syncVisibleSysPdfPage();
+        });
+      }, { passive: true });
     }
 
     async function buildSysPdfPages() {
       const stage = document.getElementById("sys-pdf-stage");
       if (!stage || !sysPdfDoc) return;
 
-      if (sysPdfObserver) {
-        sysPdfObserver.disconnect();
-        sysPdfObserver = null;
-      }
+      sysPdfRenderSession += 1;
+      sysPdfQueuedPages = [];
       sysPdfRenderedPages.clear();
-      sysPdfRenderingPages.clear();
       stage.innerHTML = "";
 
       const firstPage = await sysPdfDoc.getPage(1);
       const firstVp = firstPage.getViewport({ scale: 1 });
-      const availWidth = Math.max(280, Math.min(stage.clientWidth - 32, 920));
+      const availWidth = Math.max(260, Math.min(stage.clientWidth - 40, 860));
       const estWidth = Math.floor(availWidth * sysPdfZoom);
       const estHeight = Math.floor((firstVp.height / firstVp.width) * estWidth);
+      sysPdfPageDims = { width: estWidth, height: estHeight };
 
       const frag = document.createDocumentFragment();
       for (let p = 1; p <= sysPdfDoc.numPages; p++) {
         const wrap = document.createElement("div");
         wrap.id = `sys-pdf-page-${p}`;
         wrap.setAttribute("data-page-num", String(p));
-        wrap.className = "w-full flex flex-col items-center justify-center shrink-0";
+        wrap.className = "w-full mx-auto";
         wrap.style.minHeight = `${estHeight + 24}px`;
-        wrap.innerHTML = `
-          <div style="width:${estWidth}px; height:${estHeight}px; max-width:100%;" class="rounded-sm bg-white/10 border border-white/10 flex flex-col items-center justify-center text-linen/60 text-xs gap-2">
-            <span class="font-mono">Sayfa ${p} / ${sysPdfDoc.numPages}</span>
-          </div>
-        `;
+        wrap.appendChild(createSysPdfPlaceholder(p));
         frag.appendChild(wrap);
       }
       stage.appendChild(frag);
 
-      sysPdfObserver = new IntersectionObserver(
-        (entries) => {
-          let bestVisiblePage = null;
-          entries.forEach((entry) => {
-            const pNum = Number(entry.target.getAttribute("data-page-num") || "0");
-            if (!pNum) return;
-            if (entry.isIntersecting) {
-              renderSingleSysPdfPage(pNum);
-              if (pNum + 1 <= sysPdfDoc.numPages) renderSingleSysPdfPage(pNum + 1);
-              if (bestVisiblePage === null || pNum < bestVisiblePage) bestVisiblePage = pNum;
-            }
-          });
-          if (bestVisiblePage !== null) {
-            sysPdfCurrentPage = bestVisiblePage;
-            updateSysPdfToolbar();
-          }
-        },
-        { root: stage, rootMargin: "500px 0px", threshold: 0.05 }
-      );
-
-      for (let p = 1; p <= sysPdfDoc.numPages; p++) {
-        const el = document.getElementById(`sys-pdf-page-${p}`);
-        if (el) sysPdfObserver.observe(el);
-      }
-
+      bindSysPdfScrollListener();
       renderSysPdfBookmarks();
       updateSysPdfToolbar();
-      renderSingleSysPdfPage(1);
-      if (sysPdfDoc.numPages > 1) renderSingleSysPdfPage(2);
+      queuePagesAround(sysPdfCurrentPage || 1);
     }
 
     async function loadSustainabilityPdf(customUrl) {
@@ -2544,6 +2608,7 @@
         if (loadingEl) loadingEl.classList.add("hidden");
         if (fallbackEl) fallbackEl.classList.add("hidden");
         stageEl.classList.remove("hidden");
+        queuePagesAround(sysPdfCurrentPage || 1);
         return;
       }
 
@@ -2609,9 +2674,8 @@
       const target = document.getElementById(`sys-pdf-page-${clamped}`);
       const stage = document.getElementById("sys-pdf-stage");
       if (target && stage) {
-        stage.scrollTo({ top: target.offsetTop - stage.offsetTop - 12, behavior: "smooth" });
-        renderSingleSysPdfPage(clamped);
-        if (clamped + 1 <= sysPdfDoc.numPages) renderSingleSysPdfPage(clamped + 1);
+        stage.scrollTop = Math.max(0, target.offsetTop - stage.offsetTop - 12);
+        queuePagesAround(clamped);
       }
     }
     window.jumpToSysPdfPage = jumpToSysPdfPage;
@@ -2623,7 +2687,7 @@
 
     function changeSysPdfZoom(delta) {
       if (!sysPdfDoc) return;
-      const next = Math.max(0.7, Math.min(1.8, Number((sysPdfZoom + delta).toFixed(2))));
+      const next = Math.max(0.7, Math.min(1.6, Number((sysPdfZoom + delta).toFixed(2))));
       if (next === sysPdfZoom) return;
       const keepPage = sysPdfCurrentPage;
       sysPdfZoom = next;
@@ -4128,6 +4192,9 @@
       } else if (!document.getElementById("lightbox-modal")?.classList.contains("hidden")) {
         if (e.key === "ArrowRight") stepLightbox(1);
         if (e.key === "ArrowLeft") stepLightbox(-1);
+      } else if (!document.getElementById("sustainability-modal")?.classList.contains("hidden") && sysActiveMode === "pdf") {
+        if (e.key === "ArrowRight") stepSysPdfPage(1);
+        if (e.key === "ArrowLeft") stepSysPdfPage(-1);
       }
     });
 
