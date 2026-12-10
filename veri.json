@@ -51,7 +51,7 @@
   "hikaye": {
     "baslik": "İki Farklı Dönem, Tek Bir Zarafet",
     "foto": "IMG_0617.jpeg",
-    "videoUrl": "https://youtube.com/shorts/7YoGqPp-di4",
+    "videoUrl": "https://youtube.com/shorts/z6kpdkIEau8",
     "paragraf1": "Kazımpaşa Caddesi üzerinde yükselen yapımız, Kars'ın çok katmanlı mimari hafızasını günümüzün butik konfor standartlarıyla yaşatmaktadır.",
     "paragraf2": "Zemin katındaki kesme bazalt taş işçiliği ve kemerli pencere oranları 19. yüzyıl sonu Baltık mimari geleneğini yansıtırken; 1941 arşiv kayıtlarıyla belgelenen üst kat dokusu erken Cumhuriyet döneminin sade, aydınlık ve ferah mekan anlayışını taşır."
   },
@@ -244,7 +244,8 @@
     "unvan": "Kars Cumhuriyet Oteli İşletmeciliği",
     "bannerAciklama": "",
     "ozelKvkkMetni": "",
-    "ozelCerezMetni": ""
+    "ozelCerezMetni": "",
+    "surdurulebilirlikPdfUrl": "surdurulebilirlik.pdf"
   },
   "seo": {
     "title": "Kars Cumhuriyet Oteli — 1878 Baltık Mimari & Tarihi Butik Otel | Kars Merkez",
