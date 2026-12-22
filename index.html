@@ -233,9 +233,9 @@
 
       <!-- Aksiyon & Mobil Menü Butonu -->
       <div class="flex items-center gap-3">
-        <a href="https://cumhuriyet-oteli.rezervasyonal.com/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-bronze hover:bg-bronzeLight text-obsidian text-xs font-semibold uppercase tracking-[0.16em] transition-colors">
+        <button type="button" onclick="openReservationModal()" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-bronze hover:bg-bronzeLight text-obsidian text-xs font-semibold uppercase tracking-[0.16em] transition-colors">
           <span>Rezervasyon</span>
-        </a>
+        </button>
         <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menüyü Aç" class="lg:hidden p-2.5 rounded-md border border-white/15 text-white hover:border-bronzeLight transition-colors">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
@@ -250,9 +250,9 @@
       <a href="#rehber" onclick="toggleMobileMenu(false)" class="block py-2 border-b border-white/5 hover:text-bronzeLight">Kars Gezi Rehberi</a>
       <a href="#galeri" onclick="toggleMobileMenu(false)" class="block py-2 border-b border-white/5 hover:text-bronzeLight">Fotoğraf Galerisi</a>
       <a href="#iletisim" onclick="toggleMobileMenu(false)" class="block py-2 border-b border-white/5 hover:text-bronzeLight">İletişim & Konum</a>
-      <a href="https://cumhuriyet-oteli.rezervasyonal.com/" target="_blank" rel="noopener noreferrer" onclick="toggleMobileMenu(false)" class="block w-full mt-2 py-3 rounded-md bg-bronze text-obsidian font-semibold text-xs text-center uppercase tracking-[0.18em]">
+      <button type="button" onclick="toggleMobileMenu(false); openReservationModal()" class="block w-full mt-2 py-3 rounded-md bg-bronze text-obsidian font-semibold text-xs text-center uppercase tracking-[0.18em]">
         Müsaitlik & Rezervasyon
-      </a>
+      </button>
     </div>
   </header>
 
@@ -667,6 +667,50 @@
   </footer>
 
   <!-- ================= MODALLAR ================= -->
+
+  <!-- 0. ONLINE REZERVASYON MODALI (Bulanık Arka Planlı Açılır Pencere) -->
+  <div id="reservation-modal" onclick="if(event.target===this) closeReservationModal()" class="hidden fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-6xl w-full h-[90vh] overflow-hidden shadow-2xl border border-bronze/40 flex flex-col">
+      <!-- Üst Başlık Çubuğu -->
+      <div class="px-4 sm:px-6 py-3.5 bg-obsidian text-white flex items-center justify-between gap-3 shrink-0 border-b border-white/10">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-bronze/20 border border-bronze/40 flex items-center justify-center text-bronzeLight shrink-0">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          </div>
+          <div class="truncate">
+            <h3 class="font-editorial text-xl sm:text-2xl font-semibold leading-tight text-white truncate">Online Rezervasyon</h3>
+            <p class="text-[11px] text-bronzeLight/90 truncate">Kars Cumhuriyet Oteli · Güvenli Rezervasyon Ekranı</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="https://cumhuriyet-oteli.rezervasyonal.com/" target="_blank" rel="noopener noreferrer" title="Yeni Sekmede Aç" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-colors">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-bronzeLight"></i>
+            <span class="hidden sm:inline">Yeni Sekmede Aç</span>
+          </a>
+          <button type="button" onclick="closeReservationModal()" aria-label="Pencereyi Kapat" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-bronze hover:bg-bronzeLight text-obsidian text-xs font-semibold transition-colors">
+            <span>Kapat</span>
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Yükleniyor & İframe Alanı -->
+      <div class="relative flex-1 bg-linen">
+        <div id="reservation-iframe-loading" class="absolute inset-0 z-10 bg-linen flex flex-col items-center justify-center text-center p-6 space-y-3">
+          <div class="w-10 h-10 rounded-full border-2 border-bronze/30 border-t-bronze animate-spin"></div>
+          <div class="text-sm font-semibold text-obsidian">Rezervasyon sayfası açılıyor...</div>
+          <p class="text-xs text-stoneText max-w-sm">Sayfa birkaç saniye içinde görünmezse üstteki <strong>Yeni Sekmede Aç</strong> butonunu kullanabilirsiniz.</p>
+        </div>
+        <iframe
+          id="reservation-modal-iframe"
+          title="Kars Cumhuriyet Oteli Online Rezervasyon"
+          class="w-full h-full border-0 bg-white"
+          allow="payment *; geolocation *"
+          onload="onReservationIframeLoad()"
+        ></iframe>
+      </div>
+    </div>
+  </div>
 
   <!-- 1. ODA DETAY MODALI -->
   <div id="room-modal" onclick="if(event.target===this) closeRoomModal()" class="hidden fixed inset-0 z-50 bg-obsidian/90 flex items-center justify-center p-4 overflow-y-auto">
@@ -1419,7 +1463,7 @@
     }
 
     function isAnyModalOpen() {
-      const ids = ["sustainability-modal", "video-modal", "room-modal", "lightbox-modal", "legal-modal", "login-modal", "resizer-modal"];
+      const ids = ["reservation-modal", "sustainability-modal", "video-modal", "room-modal", "lightbox-modal", "legal-modal", "login-modal", "resizer-modal"];
       return ids.some((id) => {
         const el = document.getElementById(id);
         return el && !el.classList.contains("hidden");
@@ -1562,6 +1606,41 @@
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     window.scrollToReservation = scrollToReservation;
+
+    // Online Rezervasyon Açılır Penceresi (Bulanık Arka Planlı Modal)
+    const ONLINE_RESERVATION_URL = "https://cumhuriyet-oteli.rezervasyonal.com/";
+
+    function openReservationModal() {
+      const modal = document.getElementById("reservation-modal");
+      const iframe = document.getElementById("reservation-modal-iframe");
+      const loader = document.getElementById("reservation-iframe-loading");
+      if (!modal || !iframe) return;
+
+      if (loader) loader.classList.remove("hidden");
+      iframe.src = ONLINE_RESERVATION_URL;
+      modal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      if (window.lucide) lucide.createIcons();
+    }
+    window.openReservationModal = openReservationModal;
+
+    function onReservationIframeLoad() {
+      const iframe = document.getElementById("reservation-modal-iframe");
+      const loader = document.getElementById("reservation-iframe-loading");
+      if (iframe && iframe.src && iframe.src !== "about:blank" && loader) {
+        loader.classList.add("hidden");
+      }
+    }
+    window.onReservationIframeLoad = onReservationIframeLoad;
+
+    function closeReservationModal() {
+      const modal = document.getElementById("reservation-modal");
+      const iframe = document.getElementById("reservation-modal-iframe");
+      if (modal) modal.classList.add("hidden");
+      if (iframe) iframe.removeAttribute("src");
+      document.body.style.overflow = "";
+    }
+    window.closeReservationModal = closeReservationModal;
 
     function submitQuickReservation(e) {
       e.preventDefault();
@@ -4182,6 +4261,7 @@
         e.preventDefault();
         openLoginModal();
       } else if (e.key === "Escape") {
+        closeReservationModal();
         closeVideoModal();
         closeRoomModal();
         closeLightbox();
